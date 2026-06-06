@@ -1,0 +1,83 @@
+{
+  "seed": 20240606,
+  "n_bootstrap": 1000,
+  "bootstrap_subset_fraction": 0.3,
+  "versions": {
+    "python": "3.11.14",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.9",
+    "pandas": "3.0.3",
+    "pyshtools": "4.14.1",
+    "boule": "v0.6.0",
+    "cartopy": "0.25.0"
+  },
+  "fields": {
+    "gravity": {
+      "label": "Gravity (EGM2008 geoid)",
+      "units": "m",
+      "l_ref": 360,
+      "decay_exponent": -0.8607195833419026,
+      "decay_exponent_ci": [
+        -0.8641482240283649,
+        -0.8572974727304257
+      ],
+      "intercept_log10": 0.005068265693057451,
+      "r2": 0.9687578792018089,
+      "fit_range": [
+        4,
+        300
+      ],
+      "parseval_max_rel_error": 3.262888280387557e-15,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 8.881784197001252e-15,
+      "quadrature_parseval_rel_error": 2.4094325676545364e-15,
+      "provenance": "EGM2008 (Pavlis et al. 2012), tide-free, via pyshtools.datasets.Earth.EGM2008 -> ICGEM. Derived field: geoid undulation N relative to the WGS84 normal ellipsoid (boule.WGS84), first-order Bruns; degrees 0 and 1 removed; reference degree l_ref=360."
+    },
+    "magnetic": {
+      "label": "Magnetic (IGRF-13 $B_r$)",
+      "units": "nT",
+      "l_ref": 13,
+      "decay_exponent": -2.923811427484929,
+      "decay_exponent_ci": [
+        -2.9323704465434846,
+        -2.9157051292748117
+      ],
+      "intercept_log10": -0.036657751953169455,
+      "r2": 0.9077533966328872,
+      "fit_range": [
+        1,
+        12
+      ],
+      "parseval_max_rel_error": 1.0199077094404992e-14,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 1.0658141036401503e-14,
+      "quadrature_parseval_rel_error": 1.8032295925367006e-15,
+      "provenance": "IGRF-13 (Alken et al. 2021) epoch 2020.0, via pyshtools.datasets.Earth.IGRF_13 -> NOAA NCEI. Derived field: radial component B_r at Earth's surface (r0 = 6371.2 km); all degrees 1..13 retained."
+    },
+    "lithospheric": {
+      "label": "Magnetic crustal (NGDC-720 $B_r$)",
+      "units": "nT",
+      "l_ref": 133,
+      "decay_exponent": -0.24761654145607292,
+      "decay_exponent_ci": [
+        -0.26611351008924167,
+        -0.23018917057888502
+      ],
+      "intercept_log10": 0.3369405867959041,
+      "r2": 0.8088697490523905,
+      "fit_range": [
+        16,
+        110
+      ],
+      "parseval_max_rel_error": 3.4978673957450697e-16,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 1.7763568394002505e-14,
+      "quadrature_parseval_rel_error": 3.172605483162464e-15,
+      "provenance": "NGDC-720 V3 (Maus 2010) lithospheric model, via pyshtools.datasets.Earth.NGDC_720_V3 -> NOAA NCEI. Derived field: crustal B_r at Earth's surface; degrees 16..133 (degrees <16 are zero by construction). SECONDARY/optional curve."
+    }
+  }
+}

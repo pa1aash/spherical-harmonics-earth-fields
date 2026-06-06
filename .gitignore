@@ -1,0 +1,29 @@
+# ---- Python ----
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ---- macOS junk ----
+.DS_Store
+._*
+
+# ---- pyshtools data download logs (models are cached in ~/.cache/pyshtools) ----
+data/*.log
+
+# ---- LaTeX build artifacts (figures/*.pdf are kept; only build output ignored) ----
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz
+geoid/geoid_paper_arxiv_overleaf/*.log
+geoid/geoid_paper_arxiv_overleaf/main.pdf
+
+# ---- internal tooling (intentionally not published) ----
+NHSJS Writing Prompt.md
+NHSJS Revise-After-Review-v2.2.md

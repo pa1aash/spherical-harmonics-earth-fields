@@ -1,0 +1,45 @@
+Spherical-harmonic spectral truncation of Earth's fields
+Seed 1A: gravity (EGM2008) vs magnetic (IGRF-13)
+================================================================
+Random seed: 20240606   bootstrap resamples: 1000   subset frac: 0.30
+Software: python=3.11.14, numpy=2.4.6, scipy=1.17.1, matplotlib=3.10.9, pandas=3.0.3, pyshtools=4.14.1, boule=v0.6.0, cartopy=0.25.0
+
+Primary outcome: relative L2(S2) reconstruction error
+  eps(l_max) = ||f - S_{l_max} f|| / ||f||  (area-weighted, GLQ)
+
+----------------------------------------------------------------
+FIELD: Gravity (EGM2008 geoid)   [analysed scalar field: N, m]
+  provenance: EGM2008 (Pavlis et al. 2012), tide-free, via pyshtools.datasets.Earth.EGM2008 -> ICGEM. Derived field: geoid undulation N relative to the WGS84 normal ellipsoid (boule.WGS84), first-order Bruns; degrees 0 and 1 removed; reference degree l_ref=360.
+  reference degree l_ref = 360
+  decay exponent p_hat = -0.861  (95% CI [-0.864, -0.857], R^2=0.969, fit l_max in [4,300])
+  eps <   10%: l_max =   12.1  (95% CI [12.0, 12.2]),  173 coeffs, 0.133% of reference
+  eps <    5%: l_max =   37.6  (95% CI [36.9, 38.4]),  1491 coeffs, 1.144% of reference
+  eps <    1%: l_max =  191.4  (95% CI [189.8, 192.8]),  37003 coeffs, 28.394% of reference
+  VERIFICATION: Parseval PASS (max rel err 3.26e-15); monotonic True; quadrature area err 8.88e-15
+----------------------------------------------------------------
+FIELD: Magnetic (IGRF-13 $B_r$)   [analysed scalar field: B_r, nT]
+  provenance: IGRF-13 (Alken et al. 2021) epoch 2020.0, via pyshtools.datasets.Earth.IGRF_13 -> NOAA NCEI. Derived field: radial component B_r at Earth's surface (r0 = 6371.2 km); all degrees 1..13 retained.
+  reference degree l_ref = 13
+  decay exponent p_hat = -2.924  (95% CI [-2.932, -2.916], R^2=0.908, fit l_max in [1,12])
+  eps <   10%: l_max =    2.6  (95% CI [2.5, 2.6]),  13 coeffs, 6.441% of reference
+  eps <    5%: l_max =    3.5  (95% CI [3.4, 3.5]),  20 coeffs, 10.188% of reference
+  eps <    1%: l_max =    5.9  (95% CI [5.8, 5.9]),  47 coeffs, 24.085% of reference
+  VERIFICATION: Parseval PASS (max rel err 1.02e-14); monotonic True; quadrature area err 1.07e-14
+----------------------------------------------------------------
+FIELD: Magnetic crustal (NGDC-720 $B_r$)   [analysed scalar field: B_r, nT]
+  provenance: NGDC-720 V3 (Maus 2010) lithospheric model, via pyshtools.datasets.Earth.NGDC_720_V3 -> NOAA NCEI. Derived field: crustal B_r at Earth's surface; degrees 16..133 (degrees <16 are zero by construction). SECONDARY/optional curve.
+  reference degree l_ref = 133
+  decay exponent p_hat = -0.248  (95% CI [-0.266, -0.230], R^2=0.809, fit l_max in [16,110])
+  eps <   10%: l_max =  129.6  (95% CI [129.4, 129.7]),  17048 coeffs, 94.941% of reference
+  eps <    5%: l_max =  131.3  (95% CI [131.2, 131.3]),  17499 coeffs, 97.454% of reference
+  eps <    1%: l_max =  132.7  (95% CI [132.6, 132.7]),  17864 coeffs, 99.488% of reference
+  VERIFICATION: Parseval PASS (max rel err 3.50e-16); monotonic True; quadrature area err 1.78e-14
+----------------------------------------------------------------
+NOTES (see AUDIT_REPORT.md):
+  * Fair comparison: each field's eps is measured against ITS OWN reference degree (gravity 360, magnetic main field 13). The
+    decay exponent (log-log slope) is the scale-free comparator. The IGRF main field decays fastest because it is a deep-core,
+    dipole-dominated signal that is intrinsically band-limited to l<=13; the geoid is intermediate; the CRUSTAL magnetic field
+    decays SLOWER than gravity. So 'magnetic compresses better' is true ONLY for the core/main field, not magnetism in general.
+  * Gravity threshold sensitivity: the geoid's low-degree power (esp. degree 2) depends on the reference-ellipsoid/tide-system
+    treatment; dropping degree 2 raises the 1%% threshold from ~191 to ~219. The decay exponent and the qualitative gap are
+    robust to this choice. Magnetic results are verified against the raw Gauss coefficients to ~1e-13 (no such sensitivity).

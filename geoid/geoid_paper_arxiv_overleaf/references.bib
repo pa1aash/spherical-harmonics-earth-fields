@@ -1,0 +1,215 @@
+% =====================================================================
+% references.bib  --  geoid/magnetic SH-truncation paper (arXiv draft)
+%
+% Each entry is tagged:  % VERIFIED   = venue/DOI confirmed via web search
+%                        % UNVERIFIED = real source, details NOT re-checked
+%                                       this pass -- Palaash should confirm
+%                                       author list, volume, pages, DOI.
+% NHSJS note: the journal requires (a) >=15 PRIMARY peer-reviewed articles
+% and (b) ALL author names spelled out (no "et al."/"and others"). The
+% large-author software papers below use "and others" for brevity and must
+% be expanded before NHSJS submission. Books/software do NOT count toward
+% the 15-primary minimum; a few more primary articles will be needed for
+% NHSJS (flagged in the hand-off notes).
+% =====================================================================
+
+% ---- Data sources -------------------------------------------------- %
+
+% VERIFIED  (Pavlis et al. 2012, JGR Solid Earth; web-confirmed)
+@article{pavlis2012egm2008,
+  author  = {Pavlis, Nikolaos K. and Holmes, Simon A. and Kenyon, Steve C. and Factor, John K.},
+  title   = {The development and evaluation of the {Earth} {Gravitational} {Model} 2008 ({EGM2008})},
+  journal = {Journal of Geophysical Research: Solid Earth},
+  volume  = {117},
+  number  = {B4},
+  pages   = {B04406},
+  year    = {2012},
+  doi     = {10.1029/2011JB008916}
+}
+
+% VERIFIED  (Alken et al. 2021, Earth Planets Space 73:49; web-confirmed)
+% NOTE: this REPLACES the earlier-draft citation to Thebault et al. 2015,
+% which is the IGRF-12 paper -- the wrong generation.
+@article{alken2021igrf13,
+  author  = {Alken, Patrick and Th{\'e}bault, Erwan and Beggan, Ciar{\'a}n D. and others},
+  title   = {International {Geomagnetic} {Reference} {Field}: the thirteenth generation},
+  journal = {Earth, Planets and Space},
+  volume  = {73},
+  number  = {1},
+  pages   = {49},
+  year    = {2021},
+  doi     = {10.1186/s40623-020-01288-x}
+}
+
+% VERIFIED  (Maus 2010, G-cubed 11:Q06015; web-confirmed)
+@article{maus2010ngdc720,
+  author  = {Maus, Stefan},
+  title   = {An ellipsoidal harmonic representation of {Earth's} lithospheric magnetic field to degree and order 720},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {11},
+  number  = {6},
+  pages   = {Q06015},
+  year    = {2010},
+  doi     = {10.1029/2010GC003026}
+}
+
+% ---- Software ------------------------------------------------------ %
+
+% VERIFIED  (Wieczorek & Meschede 2018, G-cubed 19; web-confirmed)
+@article{wieczorek2018shtools,
+  author  = {Wieczorek, Mark A. and Meschede, Matthias},
+  title   = {{SHTools}: Tools for working with spherical harmonics},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {19},
+  number  = {8},
+  pages   = {2574--2592},
+  year    = {2018},
+  doi     = {10.1029/2018GC007529}
+}
+
+% UNVERIFIED  (Boule software; no JOSS paper found -- archived on Zenodo.
+%              Confirm the version DOI Palaash wishes to cite.)
+@misc{uieda2020boule,
+  author       = {Uieda, Leonardo and others},
+  title        = {{Boule}: Reference ellipsoids for geodesy and geophysics ({Python} package)},
+  howpublished = {Zenodo software archive, \url{https://www.fatiando.org/boule}},
+  year         = {2020}
+}
+
+% UNVERIFIED  (Harris et al. 2020, Nature 585; widely cited -- confirm details)
+@article{harris2020numpy,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title   = {Array programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+% UNVERIFIED  (Virtanen et al. 2020, Nature Methods 17; confirm details)
+@article{virtanen2020scipy,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and others},
+  title   = {{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}},
+  journal = {Nature Methods},
+  volume  = {17},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2}
+}
+
+% UNVERIFIED  (Hunter 2007, Computing in Science & Engineering 9(3); confirm)
+@article{hunter2007matplotlib,
+  author  = {Hunter, John D.},
+  title   = {{Matplotlib}: A 2{D} graphics environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+
+% ---- Methods / theory --------------------------------------------- %
+
+% VERIFIED  (Driscoll & Healy 1994, Adv. Appl. Math. 15; web-confirmed)
+@article{driscoll1994,
+  author  = {Driscoll, James R. and Healy, Dennis M.},
+  title   = {Computing {Fourier} transforms and convolutions on the 2-sphere},
+  journal = {Advances in Applied Mathematics},
+  volume  = {15},
+  number  = {2},
+  pages   = {202--250},
+  year    = {1994},
+  doi     = {10.1006/aama.1994.1008}
+}
+
+% VERIFIED  (Lowes 1966, JGR 71(8); web-confirmed -- Lowes-Mauersberger spectrum)
+@article{lowes1966,
+  author  = {Lowes, F. J.},
+  title   = {Mean-square values on sphere of spherical harmonic vector fields},
+  journal = {Journal of Geophysical Research},
+  volume  = {71},
+  number  = {8},
+  pages   = {2179--2179},
+  year    = {1966},
+  doi     = {10.1029/JZ071i008p02179}
+}
+
+% VERIFIED  (Kaula 1966, Blaisdell; web-confirmed -- book, Kaula's rule)
+@book{kaula1966,
+  author    = {Kaula, William M.},
+  title     = {Theory of Satellite Geodesy: Applications of Satellites to Geodesy},
+  publisher = {Blaisdell Publishing Company},
+  address   = {Waltham, Massachusetts},
+  year      = {1966}
+}
+
+% UNVERIFIED  (Hofmann-Wellenhof & Moritz 2006, Springer -- book; confirm ISBN/ed.)
+@book{hofmann2006physical,
+  author    = {Hofmann-Wellenhof, Bernhard and Moritz, Helmut},
+  title     = {Physical Geodesy},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Vienna},
+  year      = {2006}
+}
+
+% UNVERIFIED  (Moritz 1980, Bulletin Geodesique 54 -- GRS80; confirm pages/DOI)
+@article{moritz1980grs80,
+  author  = {Moritz, Helmut},
+  title   = {Geodetic {Reference} {System} 1980},
+  journal = {Bulletin G{\'e}od{\'e}sique},
+  volume  = {54},
+  number  = {3},
+  pages   = {395--405},
+  year    = {1980},
+  doi     = {10.1007/BF02521480}
+}
+
+% UNVERIFIED  (Backus, Parker & Constable 1996, Cambridge Univ. Press -- book)
+@book{backus1996,
+  author    = {Backus, George and Parker, Robert and Constable, Catherine},
+  title     = {Foundations of Geomagnetism},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {1996}
+}
+
+% ---- Domain context (Introduction) -------------------------------- %
+
+% UNVERIFIED  (Tapley et al. 2004, GRL 31 -- GRACE; confirm details)
+@article{tapley2004grace,
+  author  = {Tapley, Byron D. and Bettadpur, Srinivas and Watkins, Michael and Reigber, Christoph},
+  title   = {The {Gravity} {Recovery} and {Climate} {Experiment}: Mission overview and early results},
+  journal = {Geophysical Research Letters},
+  volume  = {31},
+  number  = {9},
+  pages   = {L09607},
+  year    = {2004},
+  doi     = {10.1029/2004GL019920}
+}
+
+% UNVERIFIED  (Sandwell et al. 2014, Science 346 -- marine gravity; confirm)
+@article{sandwell2014marine,
+  author  = {Sandwell, David T. and M{\"u}ller, R. Dietmar and Smith, Walter H. F. and Garcia, Emmanuel and Francis, Richard},
+  title   = {New global marine gravity model from {CryoSat-2} and {Jason-1} reveals buried tectonic structure},
+  journal = {Science},
+  volume  = {346},
+  number  = {6205},
+  pages   = {65--67},
+  year    = {2014},
+  doi     = {10.1126/science.1258213}
+}
+
+% UNVERIFIED  (Wong 2011, Nature Methods 8 -- colour-blind palette; confirm)
+@article{wong2011color,
+  author  = {Wong, Bang},
+  title   = {Points of view: Color blindness},
+  journal = {Nature Methods},
+  volume  = {8},
+  number  = {6},
+  pages   = {441},
+  year    = {2011},
+  doi     = {10.1038/nmeth.1618}
+}
