@@ -5,11 +5,11 @@
 #   make clean      -> remove generated figures and results (keeps cached data)
 #   make distclean  -> also remove the virtual environment
 
-PYTHON ?= python3
+PYTHON ?= python
 VENV    = venv
 BIN     = $(VENV)/bin
 
-.PHONY: all figures clean distclean
+.PHONY: all figures clean distclean test audit pdf
 
 all: $(VENV)/.installed figures
 
@@ -28,3 +28,17 @@ clean:
 
 distclean: clean
 	rm -rf $(VENV)
+
+test:
+	$(PYTHON) -m pytest tests/ -v
+
+audit:
+	$(PYTHON) audit.py
+
+pdf:
+	(cd geoid/geoid_paper_arxiv_overleaf && \
+	 PATH=/Library/TeX/texbin:$$PATH pdflatex main.tex && \
+	 PATH=/Library/TeX/texbin:$$PATH bibtex main && \
+	 PATH=/Library/TeX/texbin:$$PATH pdflatex main.tex && \
+	 PATH=/Library/TeX/texbin:$$PATH pdflatex main.tex) && \
+	cp geoid/geoid_paper_arxiv_overleaf/main.pdf geoid/paper_draft.pdf
