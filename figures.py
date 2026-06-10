@@ -413,7 +413,9 @@ def main():
     )
     p.add_argument(
         "--from-cache", required=True, metavar="PATH",
-        help="Path to the .pkl cache file written by make_figures.py --save-cache.",
+        help="Path to the .pkl cache file written by make_figures.py --save-cache. "
+             "Cache files use Python pickle; load only caches you generated "
+             "yourself (do not load untrusted .pkl files).",
     )
     p.add_argument(
         "--outdir", default=C.DIR_FIGURES, metavar="PATH",

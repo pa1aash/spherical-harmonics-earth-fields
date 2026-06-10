@@ -242,7 +242,8 @@ def main():
     fr = m_field["fit_range"]; mask = (lmax_m >= fr[0]) & (lmax_m <= fr[1])
     slope_mR = S.fit_loglog(lmax_m[mask], eps_mR[mask])[0]
     print("  decay exponent p_hat (RAW) = %+.3f" % slope_mR)
-    print("  monotonic (RAW): %s" % bool(np.all(np.diff(eps_mR) <= 1e-9)))
+    mono_mR = bool(np.all(np.diff(eps_mR) <= 1e-9))
+    print("  monotonic (RAW): %s" % mono_mR)
 
     # 1.8 fit-range sensitivity: refit EXCLUDING the degree-1 dipole (l=2..12).
     # The dipole carries ~97% of the B_r power, so the 13-degree slope is partly
@@ -268,7 +269,8 @@ def main():
                               spec_rel=float(spec_rel.max()),
                               slope_no_dipole=slope_mR_no1,
                               fit_range_shift=shift_ols,
-                              p_shift_no_dipole=shift_p)
+                              p_shift_no_dipole=shift_p,
+                              mono=mono_mR)
 
     # ===================== MAGNETIC crustal (NGDC-720) =====================
     if include_litho:
@@ -310,7 +312,7 @@ def main():
     print("[magnetic RAW]    B_r spectrum raw-coeffs == intern field (%.1e<1e-6): %s"
           % (mg["spec_rel"], P(mg["spec_rel"] < 1e-6)))
     print("[monotonic]       gravity %s   magnetic %s"
-          % (P(gv["mono"]), P(bool(True))))
+          % (P(gv["mono"]), P(mg["mono"])))
     print("[claim refuted]   gravity eps(l=100)=%.3f, so 'sub-1%% near l=100' is "
           "FALSE (1%% near l~%.0f)" % (gv["eps100"], gv["thr"][0.01]))
     print("[gravity low-l]   thresholds depend on degree-2/normal-field handling "
@@ -330,7 +332,7 @@ def main():
     mg = report["magnetic"]
     tol = 5e-3
     ok = (gv["aw_agree"] < tol and gv["aw_effect"] > 0.02
-          and mg["spec_rel"] < 1e-6 and gv["mono"])
+          and mg["spec_rel"] < 1e-6 and gv["mono"] and mg["mono"])
     print("\nAUDIT %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
