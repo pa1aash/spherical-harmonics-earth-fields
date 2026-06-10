@@ -88,7 +88,7 @@ spherical_harmonics/
 ## 4. How to reproduce
 
 ```bash
-cd spherical_harmonics
+cd spherical-harmonics-earth-fields
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt      # numpy, scipy, matplotlib, cartopy, pandas, pyshtools, boule
