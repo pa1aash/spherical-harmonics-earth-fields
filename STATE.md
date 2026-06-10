@@ -1,9 +1,51 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 3b (Novelty Core complete — tasks 3.1–3.11)  
+**Phase done:** 4 (Reproducibility / Code Hardening — all tasks 4.1–4.10 complete)  
 **Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS (literal; supporting) · **Gate D:** NULL (global accounting)  
 **Venue decision:** **Computers & Geosciences (C&G-only)** — not pursuing J. Geodesy  
 **Last updated:** 2026-06-11
+
+---
+
+## Phase 4 result (Reproducibility / Code Hardening) — Gate PASS
+
+All tasks 4.1–4.10 complete; code-reviewed (voltagent-qa-sec:code-reviewer);
+**139 pytest pass**; all four gate checks green.
+
+### 🚦 PHASE 4 GATE — all green
+
+| Check | Result |
+|---|---|
+| `make test` (pytest 139/139) | **PASS** |
+| `make audit` (independent re-derivation from raw coeffs) | **PASS** |
+| `make pdf` (pdflatex 3× + bibtex, 7 pp, 0 undefined) | **PASS** |
+| `python figures.py --from-cache results/cache.pkl` (no downloads) | **PASS** (cache loads <1 s; rendering ~27 s cartopy/matplotlib at 300 DPI) |
+
+### Task summary
+
+| Task | Deliverable |
+|---|---|
+| 4.1 | `requirements.txt` — added `PyWavelets==1.8.0` (installed for Phase 3.10) |
+| 4.2 | `pyproject.toml` — setuptools flat-layout; `pip install -e .` makes `import shtrunc` work anywhere; 16 py-modules listed |
+| 4.3 | `make_figures.py` / `audit.py` — argparse CLIs: `--seed`, `--lref`, `--outdir`, `--fields`, `--no-litho` (`--save-cache` in make_figures.py) |
+| 4.4 | `save_results_cache` + `figures.py --from-cache`: pickles pre-synthesised map arrays for figs 1 and 5 and all curve/fit data; `--from-cache` renders all 5 figures without downloads |
+| 4.5 | `shtrunc.glq_setup` — `assert np.isclose(W.sum(), 4π, atol=1e-12)` |
+| 4.6 | `Makefile` — `test`, `audit`, `pdf` targets (`.PHONY`); use `PYTHON ?= python` for activated-env use after `pip install -e .` |
+| 4.7 | `np.random.default_rng(20240606)` — confirmed; analysis deterministic, seed retained for provenance only |
+| 4.8 | `make_figures.main()` — `root_rng.spawn(len(fields))` per-field RNGs; future stochastic steps cannot introduce field-order dependence |
+| 4.9 | `shtrunc.py` docstring — "Import-only module" section; no `__main__` block |
+| 4.10 | `data/README.md` — exact accessor signatures, no-errors= kwarg warning, IGRF degrees 11–13 zero pre-2000, boule ellipsoid ref, pooch cache path, pyshtools `__version__=None` workaround |
+
+### Code-review issues fixed
+
+- **WARN-1** (audit.py): magnetic monotonicity was hardcoded `True` and excluded from the `ok` verdict conjunction. Fixed: `mono_mR` computed, stored, printed, and included in `ok`.
+- **WARN-2** (figures.py): pickle.load trusted-local caveat added to `--from-cache` help text.
+- **NIT-1** (pyproject.toml): `phase2_framework_check` added to `py-modules`.
+
+### Phase 4 commits
+
+084a82d (4.1+4.2), 1790fc9 (4.6), 3dfeefe (4.5+4.9), 0cb6e93 (4.3+4.8),
+4fde8e4 (4.4), 2ab0f36 (4.10), 57c61d4 (outputs+.gitignore), 076cbc8 (review fixes)
 
 ---
 
@@ -298,16 +340,12 @@ from the public record.
 
 ## NEXT: Session 6 (Phase 4 — reproducibility / code hardening)
 
-**Phase 3 (Novelty Core) is COMPLETE: 3.1–3.11 done, Gates C/D resolved, venue =
-C&G-only.** Next is ROADMAP **Phase 4** (reproducibility = part of the C&G
-contribution): `pyproject.toml` (4.2), argparse CLIs (4.3), npz cache +
-`figures.py --from-cache` (4.4), the GLQ-weight assert (4.5), the `Makefile`
-test/audit/pdf targets (4.6), per-field `rng.spawn()` (4.8), the import-only
-docstring (4.9), and `data/README.md` provenance (4.10) — and **pin pywavelets in
-requirements.txt** (added this session for 3.10).
+**Phase 4 (Reproducibility) is COMPLETE.** All gate checks green (139 tests,
+AUDIT PASS, PDF 7 pp, `figures.py --from-cache` all 6 PASS).
 
-Then Phase 5 (writing, C&G framing): lead with the **rate-distortion / codec
-bit-efficiency gap**; fold in the verified Theoretical Framework (5.2); add the
-Slepian positioning paragraph framing the wavelet showdown as the out-of-scope
+**NEXT: Session 7 = Phase 5 (Writing, C&G framing):**
+Lead with the **rate-distortion / codec bit-efficiency gap**; fold in the verified
+Theoretical Framework (5.2); add the Slepian positioning paragraph framing the
+wavelet showdown as the out-of-scope
 global-vs-local accounting artifact (5.11); delete the old optimality disclaimers
 (5.1, now replaced by the Table I best-N-term footnote).
