@@ -49,6 +49,12 @@ cancel in the RELATIVE error eps, so only the l-dependent factor matters):
 
 All four functionals share the same disturbing-potential degree variance base
 (EGM2008, GRS80 normal field removed, degrees 0 and 1 dropped, l_min=2).
+
+Import-only module
+------------------
+This module has no ``__main__`` block and is not directly executable.
+Run ``make_figures.py`` (or the individual analysis scripts: ``planetary.py``,
+``bandlimit.py``, ``codec.py``, etc.) to reproduce results.
 """
 from __future__ import annotations
 
@@ -237,6 +243,8 @@ def glq_setup(lmax_grid):
     dphi = 2.0 * np.pi / nlon
     W = w[:, None] * dphi                               # (nlat, 1) -> broadcast
     W = np.broadcast_to(W, (nlat, nlon)).copy()
+    assert np.isclose(W.sum(), 4 * np.pi, atol=1e-12), (
+        "GLQ weight sum != 4*pi: got %.6e" % W.sum())
     return zeros, w, W, nlat, nlon
 
 
