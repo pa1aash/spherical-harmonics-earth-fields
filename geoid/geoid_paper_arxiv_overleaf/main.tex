@@ -105,8 +105,11 @@ in spherical harmonics, the natural set of oscillation patterns on a sphere,
 and to tabulate the expansion coefficients. Modern gravity models such as
 EGM2008 reach very high degree~\cite{pavlis2012egm2008}; dedicated satellite
 missions such as GRACE and GOCE constrain the long-to-medium
-wavelengths~\cite{tapley2004grace,pail2011}; and combined models now resolve
-gravity at the $\sim$200~m scale over land~\cite{hirt2013}. The internal
+wavelengths~\cite{tapley2004grace,pail2011}; and combined models extend to
+degree~2190~\cite{hirt2013}, a spherical-harmonic half-wavelength of about 9~km
+over land (the finer $\sim$200~m sometimes quoted for such models is the spacing
+of the auxiliary topographic grid used to augment them, not the harmonic
+resolution itself; see Appendix~\ref{app:resolution}). The internal
 geomagnetic field is described by the International Geomagnetic Reference Field
 (IGRF), whose thirteenth generation specifies the main field to
 degree~13~\cite{alken2021igrf13}, while research models such as CHAOS track its
@@ -371,7 +374,12 @@ crustal spectrum ($\alpha<1$) it does not apply.
   exponent is the log--log slope of $\eps$ against $\lmax$ with a
   delete-one-degree jackknife standard error; thresholds are the degrees at which
   $\eps$ crosses each level. ``Coeffs at 1\%'' is $(\lmax+1)^2$ evaluated at the
-  smallest integer degree not below the interpolated 1 percent threshold.}
+  smallest integer degree not below the interpolated 1 percent threshold. At a
+  matched coefficient budget, an oracle best-$N$-term selection (keeping the $N$
+  largest coefficients across all degrees) lowers the geoid 1 percent error by only
+  about $0.3$ percentage points ($0.99\%\to0.68\%$ at $N{=}37{,}249$), so degree
+  truncation is essentially best-$N$-term and the spherical-harmonic basis is near
+  coefficient-optimal for these fields.}
   \label{tab:headline}
   \begin{tabular}{lccccc}
     \toprule
@@ -539,6 +547,41 @@ its source, with the deep dipole-dominated core field the most compressible and
 the shallow crustal field the least. Future work could extend the comparison to
 additional derived functionals, to higher reference degrees, and to alternative
 basis choices, while retaining the same verified, area-weighted error metric.
+
+% =====================================================================
+\appendices
+\section{Spherical-harmonic resolution}
+\label{app:resolution}
+Table~\ref{tab:resolution} relates the truncation degree to the spatial
+half-wavelength it resolves, $\lambda/2 = \pi R/\lmax$ with $R\approx6371$~km, and
+to the coefficient count $(\lmax+1)^2$. Degree~2190, the EGM2008 maximum,
+corresponds to a $\sim$9~km harmonic half-wavelength and $4{,}800{,}481$
+coefficients---the finer scales sometimes quoted for such models come from
+auxiliary topographic data, not the harmonic truncation. (Values computed by
+\texttt{resolution.py}; see \texttt{results/resolution.csv}.)
+
+\begin{table}[!t]
+  \centering
+  \caption{Spherical-harmonic resolution: half-wavelength
+  $\lambda/2=\pi R/\lmax$ ($R\approx6371$~km) and coefficient count
+  $(\lmax+1)^2$ versus truncation degree.}
+  \label{tab:resolution}
+  \begin{tabular}{rrr}
+    \toprule
+    Degree $\lmax$ & $\lambda/2$ (km) & Coefficients \\
+    \midrule
+    10   & 2002 & 121 \\
+    13   & 1540 & 196 \\
+    36   & 556  & 1{,}369 \\
+    90   & 222  & 8{,}281 \\
+    180  & 111  & 32{,}761 \\
+    360  & 55.6 & 130{,}321 \\
+    720  & 27.8 & 519{,}841 \\
+    1080 & 18.5 & 1{,}168{,}561 \\
+    2190 & 9.1  & 4{,}800{,}481 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % =====================================================================
 \section*{Data and Code Availability}
