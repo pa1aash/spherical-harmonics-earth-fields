@@ -14,7 +14,7 @@ Figure 3. Degree-variance power spectra. (a) EGM2008 geoid degree variance $\sig
 
 ## Figure 4
 
-Figure 4. Accuracy/compression trade-off. Relative error $\varepsilon$ versus the number of coefficients retained $N=(\ell_{\max}+1)^2$ (absolute storage cost; both axes log); the compression ratio is $N/(\ell_{\mathrm{ref}}+1)^2$ relative to the reference ($\ell_{\mathrm{ref}}=360$ gravity, 13 magnetic). Squares mark the 15/10/5/2.5/1% error levels. In absolute terms the IGRF-13 main field is far cheaper -- about 47 coefficients reach 1% error versus roughly 37003 for the geoid -- because it is intrinsically band-limited to $\ell\le13$; the crustal field (secondary) compresses poorly (it needs nearly all of its coefficients).
+Figure 4. Accuracy/compression trade-off. Relative error $\varepsilon$ versus the number of coefficients retained $N=(\ell_{\max}+1)^2$ (absolute storage cost; both axes log); the compression ratio is $N/(\ell_{\mathrm{ref}}+1)^2$ relative to the reference ($\ell_{\mathrm{ref}}=360$ gravity, 13 magnetic). Squares mark the 15/10/5/2.5/1% error levels. In absolute terms the IGRF-13 main field is far cheaper -- about 49 coefficients reach 1% error versus roughly 37249 for the geoid -- because it is intrinsically band-limited to $\ell\le13$; the crustal field (secondary) compresses poorly (it needs nearly all of its coefficients).
 
 ## Figure 5
 

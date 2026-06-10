@@ -304,8 +304,8 @@ def figure4_pareto(results):
            "band-limited to $\\ell\\le13$; the crustal field (secondary) "
            "compresses poorly (it needs nearly all of its coefficients)."
            % (C.GRAV_LREF, C.MAG_LREF,
-              int(round((results[1]['thresholds'][0.01] + 1) ** 2)),
-              int(round((results[0]['thresholds'][0.01] + 1) ** 2))))
+              (int(np.ceil(results[1]['thresholds'][0.01])) + 1) ** 2,
+              (int(np.ceil(results[0]['thresholds'][0.01])) + 1) ** 2))
     return paths, cap
 
 

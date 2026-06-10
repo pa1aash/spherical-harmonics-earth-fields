@@ -14,7 +14,7 @@ FIELD: Gravity (EGM2008 geoid)   [analysed scalar field: N, m]
   decay exponent p_hat = -0.861  (95% CI [-0.864, -0.857], R^2=0.969, fit l_max in [4,300])
   eps <   10%: l_max =   12.1  (95% CI [12.0, 12.2]),  173 coeffs, 0.133% of reference
   eps <    5%: l_max =   37.6  (95% CI [36.9, 38.4]),  1491 coeffs, 1.144% of reference
-  eps <    1%: l_max =  191.4  (95% CI [189.8, 192.8]),  37003 coeffs, 28.394% of reference
+  eps <    1%: l_max =  191.4  (95% CI [189.8, 192.8]),  37249 coeffs, 28.394% of reference
   VERIFICATION: Parseval PASS (max rel err 3.26e-15); monotonic True; quadrature area err 8.88e-15
 ----------------------------------------------------------------
 FIELD: Magnetic (IGRF-13 $B_r$)   [analysed scalar field: B_r, nT]
@@ -23,7 +23,7 @@ FIELD: Magnetic (IGRF-13 $B_r$)   [analysed scalar field: B_r, nT]
   decay exponent p_hat = -2.924  (95% CI [-2.932, -2.916], R^2=0.908, fit l_max in [1,12])
   eps <   10%: l_max =    2.6  (95% CI [2.5, 2.6]),  13 coeffs, 6.441% of reference
   eps <    5%: l_max =    3.5  (95% CI [3.4, 3.5]),  20 coeffs, 10.188% of reference
-  eps <    1%: l_max =    5.9  (95% CI [5.8, 5.9]),  47 coeffs, 24.085% of reference
+  eps <    1%: l_max =    5.9  (95% CI [5.8, 5.9]),  49 coeffs, 24.085% of reference
   VERIFICATION: Parseval PASS (max rel err 1.02e-14); monotonic True; quadrature area err 1.07e-14
 ----------------------------------------------------------------
 FIELD: Magnetic crustal (NGDC-720 $B_r$)   [analysed scalar field: B_r, nT]
@@ -32,7 +32,7 @@ FIELD: Magnetic crustal (NGDC-720 $B_r$)   [analysed scalar field: B_r, nT]
   decay exponent p_hat = -0.248  (95% CI [-0.266, -0.230], R^2=0.809, fit l_max in [16,110])
   eps <   10%: l_max =  129.6  (95% CI [129.4, 129.7]),  17048 coeffs, 94.941% of reference
   eps <    5%: l_max =  131.3  (95% CI [131.2, 131.3]),  17499 coeffs, 97.454% of reference
-  eps <    1%: l_max =  132.7  (95% CI [132.6, 132.7]),  17864 coeffs, 99.488% of reference
+  eps <    1%: l_max =  132.7  (95% CI [132.6, 132.7]),  17956 coeffs, 99.488% of reference
   VERIFICATION: Parseval PASS (max rel err 3.50e-16); monotonic True; quadrature area err 1.78e-14
 ----------------------------------------------------------------
 NOTES (see AUDIT_REPORT.md):

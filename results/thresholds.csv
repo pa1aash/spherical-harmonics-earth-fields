@@ -3,14 +3,14 @@ gravity,Gravity (EGM2008 geoid),0.15,15.0,8.08,8.03,8.12,0.000632,82,360
 gravity,Gravity (EGM2008 geoid),0.1,10.0,12.14,12.05,12.23,0.001325,173,360
 gravity,Gravity (EGM2008 geoid),0.05,5.0,37.61,36.88,38.38,0.011441,1491,360
 gravity,Gravity (EGM2008 geoid),0.025,2.5,94.42,93.11,95.7,0.069863,9105,360
-gravity,Gravity (EGM2008 geoid),0.01,1.0,191.36,189.77,192.76,0.283938,37003,360
+gravity,Gravity (EGM2008 geoid),0.01,1.0,191.36,189.77,192.76,0.283938,37249,360
 magnetic,Magnetic (IGRF-13 $B_r$),0.15,15.0,2.01,1.97,2.03,0.046104,9,13
 magnetic,Magnetic (IGRF-13 $B_r$),0.1,10.0,2.55,2.53,2.57,0.064408,13,13
 magnetic,Magnetic (IGRF-13 $B_r$),0.05,5.0,3.47,3.45,3.49,0.101875,20,13
 magnetic,Magnetic (IGRF-13 $B_r$),0.025,2.5,4.36,4.34,4.38,0.14659,29,13
-magnetic,Magnetic (IGRF-13 $B_r$),0.01,1.0,5.87,5.83,5.91,0.24085,47,13
+magnetic,Magnetic (IGRF-13 $B_r$),0.01,1.0,5.87,5.83,5.91,0.24085,49,13
 lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.15,15.0,127.85,127.64,128.05,0.924605,16602,133
 lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.1,10.0,129.57,129.43,129.7,0.949408,17048,133
 lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.05,5.0,131.28,131.21,131.35,0.97454,17499,133
 lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.025,2.5,132.14,132.11,132.17,0.987229,17727,133
-lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.01,1.0,132.66,132.64,132.67,0.994882,17864,133
+lithospheric,Magnetic crustal (NGDC-720 $B_r$),0.01,1.0,132.66,132.64,132.67,0.994882,17956,133

@@ -132,7 +132,7 @@ def write_results(results, versions):
                        np.percentile(vals, C.CI_HIGH))
                       if len(vals) > 1 else (None, None))
             cr = None if l_at is None else (l_at + 1) ** 2 / (f["lref"] + 1) ** 2
-            ncoef = None if l_at is None else int(round((l_at + 1) ** 2))
+            ncoef = None if l_at is None else (int(np.ceil(l_at)) + 1) ** 2
             rows.append(dict(field=f["key"], field_label=f["label"],
                              threshold=t, threshold_pct=t * 100,
                              lmax=None if l_at is None else round(l_at, 2),
@@ -217,7 +217,7 @@ def write_results(results, versions):
                              % (t * 100, l_at,
                                 lo if lo is not None else float("nan"),
                                 hi if hi is not None else float("nan"),
-                                int(round((l_at + 1) ** 2)),
+                                (int(np.ceil(l_at)) + 1) ** 2,
                                 100 * (l_at + 1) ** 2 / (f["lref"] + 1) ** 2))
         lines.append("  VERIFICATION: Parseval %s (max rel err %.2e); "
                      "monotonic %s; quadrature area err %.2e"
