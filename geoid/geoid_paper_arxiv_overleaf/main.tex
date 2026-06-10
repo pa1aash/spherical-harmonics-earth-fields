@@ -393,6 +393,42 @@ crustal spectrum ($\alpha<1$) it does not apply.
   \end{tabular}
 \end{table*}
 
+\begin{table*}[!t]
+  \centering
+  \caption{Extended results companion to Table~\ref{tab:headline}: decay exponent
+  $\hat p$ (the $\eps$ log--log slope), spectral index $\hat\alpha$
+  ($\sigma_\ell^2\propto\ell^{-\alpha}$), the analytic asymptotic prediction
+  $(1-\hat\alpha)/2$, and the 1 percent truncation degree and coefficient count,
+  across planetary geoids, gravity functionals, and the temporal main field. The
+  analytic $(1-\hat\alpha)/2$ matches the measured $\hat p$ only for the in-regime
+  ($\alpha>1$) reddest fields (the planetary geoids and the geoid functional); for
+  the gravity gradient and the disturbance/anomaly ($\alpha<1$) and the
+  band-limited main field it is an effective or inapplicable index, as noted for
+  the spectral fit in Methods. Values from \texttt{planetary.csv},
+  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}.}
+  \label{tab:extended}
+  \begin{tabular}{lccccc}
+    \toprule
+    Field & $\hat p$ & $\hat\alpha$ & $(1{-}\hat\alpha)/2$ & $\eps{=}1\%$ & Coeffs at 1\% \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Planetary geoids}}\\
+    Earth (EGM2008)         & $-0.861$ & $2.839$ & $-0.919$ & $191.2$ & $37{,}249$ \\
+    Moon (GRGM1200B)        & $-0.961$ & $3.300$ & $-1.150$ & $201.7$ & $41{,}209$ \\
+    Mars (GMM3)             & $-1.129$ & $3.448$ & $-1.224$ & $59.8$  & $3{,}721$ \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Gravity functionals (Earth, raw-Stokes path)}}\\
+    Geoid $N$               & $-0.898$ & $2.959$  & $-0.979$ & $194.9$ & $38{,}416$ \\
+    Disturbance $\delta g$  & $-0.253$ & $0.982$  & $+0.009$ & $357.0$ & $128{,}881$ \\
+    Anomaly $\Delta g$      & $-0.241$ & $0.934$  & $+0.033$ & $357.5$ & $128{,}881$ \\
+    Gradient $T_{rr}$       & $-0.076$ & $-0.972$ & $+0.986$ & $359.0$ & $129{,}600$ \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Temporal main field (IGRF-13)}}\\
+    Epoch 1900              & $-2.370$ & $6.066$ & $-2.533$ & $5.6$ & $49$ \\
+    Epoch 2020              & $-2.924$ & $7.509$ & $-3.254$ & $5.9$ & $49$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{fig2_error_curves.pdf}
