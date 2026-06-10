@@ -20,9 +20,8 @@ all five figures, writes every results table, and runs the verification checks.
   (`main.tex` + `references.bib` + `figures/`), also packaged as
   `geoid/geoid_paper_arxiv_overleaf.zip` for one-click upload to Overleaf.
 
-> The paper draft is a starting point generated from the audited results, not a
-> finished manuscript. It is intended to be rewritten in the author's own words
-> and completed for submission (see the draft's own README for the open items).
+> The paper draft accompanies the audited results; see the draft's own README for
+> the remaining open items to complete before submission.
 
 ---
 
@@ -52,16 +51,17 @@ claim of a new approximation theorem, **no** claim that spherical harmonics are
 
 | Field | Analysed scalar field | `l_ref` | Decay exponent p̂ (95 % CI) | l@10 % | l@5 % | l@1 % |
 |---|---|---:|---|---:|---:|---:|
-| **Gravity** (EGM2008) | geoid undulation `N` (m) | 360 | **−0.84** (−0.84, −0.83) | 11.7 | 37.8 | 191.3 |
-| **Magnetic** (IGRF-13) | radial field `B_r` (nT) | 13 | **−2.92** (−2.93, −2.92) | 2.6 | 3.5 | 5.9 |
-| *Magnetic crustal* (NGDC-720, secondary) | crustal `B_r` (nT) | 133 | *−0.24* (−0.26, −0.23) | 128.9 | 130.9 | 132.6 |
+| **Gravity** (EGM2008) | geoid undulation `N` (m) | 360 | **−0.861** (−0.864, −0.857) | 12.1 | 37.6 | 191.4 |
+| **Magnetic** (IGRF-13) | radial field `B_r` (nT) | 13 | **−2.924** (−2.932, −2.916) | 2.6 | 3.5 | 5.9 |
+| *Magnetic crustal* (NGDC-720, secondary) | crustal `B_r` (nT) | 133 | *−0.248* (−0.266, −0.230) | 129.6 | 131.3 | 132.7 |
 
 **Take-away.** The IGRF-13 main field decays far more steeply than the geoid
-(p̂ ≈ −2.9 vs −0.8): it is dipole-dominated and intrinsically band-limited to
-`l ≤ 13`, so ~**47 coefficients** already give 1 % error. The geoid follows an
-approximately Kaula-like spectrum with much more high-degree power, needing
-~**37 000 coefficients** for 1 %. The (secondary) crustal field has a nearly
-white spectrum (p̂ ≈ −0.2) and compresses poorly.
+(p̂ ≈ −2.9 vs −0.9): it is dipole-dominated and intrinsically band-limited to
+`l ≤ 13`, so ~**49 coefficients** already give 1 % error (ceil convention:
+degree 6 → (6+1)² = 49). The geoid follows an approximately Kaula-like spectrum
+with much more high-degree power, needing ~**37 249 coefficients** for 1 %. The
+(secondary) crustal field has a nearly white spectrum (p̂ ≈ −0.2) and compresses
+poorly.
 
 All numbers are regenerated into `results/` on every run; see
 `results/summary.txt` for the authoritative copy.

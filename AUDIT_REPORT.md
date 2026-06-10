@@ -17,7 +17,7 @@ honest framing (now added).
   raw Gauss/Stokes coefficients with explicit normalisation bookkeeping
   (B_r: `sigma_l^2 = (l+1)^2/(2l+1) * sum_m(g^2+h^2)`; geoid: `sum_m(dC^2+dS^2)`
   with the WGS84/GRS80 normal field removed). No grid, no round-trip.
-* **(G) GLQ exact quadrature** on the analysed field (the intern's method).
+* **(G) GLQ exact quadrature** on the analysed field (the primary method).
 * **(S) Independent regular lat/lon grid with explicit sin(theta) weights** — a
   different quadrature — plus the deliberately **wrong unweighted RMS** to prove
   area weighting matters.
@@ -44,8 +44,8 @@ two-field plan; it is kept and clearly labelled **secondary** (see item 3).
   and it is *not* present here. The GLQ weights integrate the sphere to 4π to
   1e-14. **The most common bug is absent.**
 * **Parseval cross-check — VERIFIED.** For the magnetic field the raw-coefficient
-  Parseval prediction (R) matches the intern's field spectrum to **7.2e-13**
-  (relative). For gravity, (G)==(S) and the intern's internal
+  Parseval prediction (R) matches the analysed field spectrum to **7.2e-13**
+  (relative). For gravity, (G)==(S) and the pipeline's internal
   `eps_grid`==`eps_parseval` to ~1e-14. PASS.
 * **Monotonicity — VERIFIED.** `eps(l_max)` is monotonically non-increasing for
   all three fields.
@@ -118,9 +118,9 @@ re-run: **ALL CHECKS PASSED**.
 
 | Field | Decay exponent p̂ (log–log, 95% CI) | ℓ@10% | ℓ@5% | ℓ@1% | coeffs @1% |
 |---|---|---:|---:|---:|---:|
-| **Gravity** (EGM2008 geoid, ref 360) | **−0.86** (−0.86, −0.86) | 12.1 | 37.6 | **191.4** | ~37 000 |
-| **Magnetic** (IGRF-13 B_r, ref 13) | **−2.92** (−2.93, −2.92) | 2.6 | 3.5 | **5.9** | ~47 |
-| *Crustal* (NGDC-720 B_r, ref 133, secondary) | *−0.25* (−0.27, −0.23) | 129.6 | 131.3 | 132.7 | ~17 900 |
+| **Gravity** (EGM2008 geoid, ref 360) | **−0.861** (−0.864, −0.857) | 12.1 | 37.6 | **191.4** | ~37 249 |
+| **Magnetic** (IGRF-13 B_r, ref 13) | **−2.924** (−2.932, −2.916) | 2.6 | 3.5 | **5.9** | 49 |
+| *Crustal* (NGDC-720 B_r, ref 133, secondary) | *−0.248* (−0.266, −0.230) | 129.6 | 131.3 | 132.7 | ~17 956 |
 
 **Decay behaviour:** magnetic main field steep → gravity intermediate → crustal
 nearly flat. **Gravity needs ~hundreds of degrees / ~10⁴ coefficients for 1%;
