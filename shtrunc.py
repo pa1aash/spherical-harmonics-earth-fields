@@ -167,6 +167,62 @@ def lowes_mauersberger(mag, lref):
 
 
 # --------------------------------------------------------------------------- #
+# 1b. Planetary geoids (Moon, Mars) -- same first-order-Bruns pipeline as Earth
+# --------------------------------------------------------------------------- #
+# Accessors confirmed against the installed pyshtools 4.14.1 / boule 0.6.0:
+# Mars MRO120D does NOT exist; use GMM3 (Genova et al. 2016).  boule.Moon2015 is
+# a Sphere (f=0), boule.Mars2009 an Ellipsoid.  GMM3 is Kaula-constrained above
+# degree 90 and GRGM1200B above degree 600, so each l_ref stays in the
+# data-driven band.
+_PLANETARY_SPEC = {
+    "moon": dict(module="Moon", accessor="GRGM1200B", ellipsoid="Moon2015",
+                 native=1200, lref=360, lmax_grid=360, fit_range=(4, 300),
+                 label="Lunar geoid (GRGM1200B)",
+                 cite="Goossens et al. 2020, JGR Planets, doi:10.1029/2019JE006086"),
+    "mars": dict(module="Mars", accessor="GMM3", ellipsoid="Mars2009",
+                 native=120, lref=90, lmax_grid=90, fit_range=(4, 75),
+                 label="Areoid (Mars GMM3)",
+                 cite="Genova et al. 2016, Icarus, doi:10.1016/j.icarus.2016.02.050"),
+}
+
+
+def planetary_geoid_field(body):
+    """Geoid (selenoid / areoid) undulation field for the Moon or Mars, built
+    with the SAME first-order-Bruns pipeline as the Earth geoid
+    (gravity_scalar_field): degrees 0 and 1 removed, scalar field exactly
+    band-limited so truncating it equals truncating the source model.
+
+    body in {'moon','mars'}.  Returns the same field dict shape as the Earth
+    builders, ready for analyse_field / epsilon_curve.
+    """
+    import importlib
+    spec = _PLANETARY_SPEC[body]
+    ds = importlib.import_module("pyshtools.datasets.%s" % spec["module"])
+    grav = getattr(ds, spec["accessor"])(lmax=spec["lref"])
+    ell = getattr(boule, spec["ellipsoid"])
+    geoid = grav.geoid(ell, lmax=spec["lref"], lmax_calc=spec["lref"],
+                       order=C.GRAV_GEOID_ORDER)
+    s = geoid.geoid.expand()                            # SHCoeffs (4pi), units = m
+    s = _zero_low_degrees(s, lmin=2)                    # drop offset + geocentre
+    lmax_list = C._logspaced_degrees(spec["lref"])
+    prov = ("%s gravity model via pyshtools.datasets.%s.%s (native degree %d, "
+            "capped at l_ref=%d at load) -> first-order-Bruns geoid undulation "
+            "relative to boule.%s; degrees 0 and 1 removed. Reference: %s."
+            % (spec["module"], spec["module"], spec["accessor"], spec["native"],
+               spec["lref"], spec["ellipsoid"], spec["cite"]))
+    return dict(
+        key="%s_geoid" % body, label=spec["label"], short=body,
+        color=C.COLOR_GRAVITY, units="m", field_symbol="N", s=s,
+        lref=spec["lref"], lmax_grid=spec["lmax_grid"], map_lmax=spec["lmax_grid"],
+        lmax_list=lmax_list, fit_range=spec["fit_range"], map_degrees=None,
+        spectrum_label="%s geoid degree variance" % spec["module"],
+        spectrum_units="m$^2$", secondary=False,
+        accessor="%s.%s" % (spec["module"], spec["accessor"]),
+        ellipsoid="boule.%s" % spec["ellipsoid"], cite=spec["cite"],
+        provenance=prov)
+
+
+# --------------------------------------------------------------------------- #
 # 2.  Grid + exact spherical-area (GLQ) weights
 # --------------------------------------------------------------------------- #
 def glq_setup(lmax_grid):
