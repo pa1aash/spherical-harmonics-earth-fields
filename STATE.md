@@ -1,7 +1,7 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 1 (Correctness Lockdown)  
-**Gate A:** PASS · **Gate B:** PASS  
+**Phase done:** 2 (Theoretical Framework)  
+**Gate A:** PASS · **Gate B:** PASS · **Phase 2 gate:** PASS  
 **Last updated:** 2026-06-10
 
 ---
@@ -33,6 +33,45 @@ jackknife SE** (the fake bootstrap is gone). α = weighted spectral-index compan
   (α < 1, where it would give a nonsensical +0.73) — so it is NOT the reported headline slope.
 
 ---
+
+## Phase 2 result (Theoretical Framework) — gate PASS
+
+The slope law (2.1), Sobolev identity (2.2) and Kolmogorov n-width (2.3) are the
+author's derivations; Phase 2 **verified** them and encoded them as *cited
+framework* (never "ours"). Full record in `PHASE2_VERIFICATION.md`.
+
+- **Math verification:** four independent adversarial math-olympiad referees
+  (one per derivation + one cross-consistency skeptic) returned
+  **CORRECT-WITH-MINOR-GAPS / CONSISTENT-WITH-CAVEATS** with **no mathematical
+  errors**. Confirmed: Euler–Maclaurin sign/coeff; Sobolev `2s` exponent and the
+  `d/2=1` embedding (`s>k+1`); n-width rate `n^{-s/2}` (two-sided, via Weyl +
+  ellipsoid-width); master identity `s* = -p = (alpha-1)/2`; one convention
+  `sigma_l^2 = sum_m c_lm^2` through all three; CRB correctly excluded.
+- **Numeric corroboration** (`phase2_framework_check.py`, mpmath dps=50):
+  EM tail vs exact Hurwitz-zeta tail reproduces to **1.2e-13** at L=100 (`<1e-9` ✓);
+  geoid spectrum-fit alpha vs slope-implied alpha agree to **4.14% (<5%)**;
+  main/crustal alpha **diverge** and are flagged off-asymptotic / outside.
+- **Finite-band check (2.5):** a pure `l^-6.85` over l=1..13 gives an eps-slope of
+  **-2.561**, not the measured -2.924 — off-asymptotic; -2.924 is dipole-dominated.
+
+### Per-field framework constants (verified)
+
+| Field | alpha (spectrum / slope=1-2p) | s* = -p ((alpha-1)/2) | framework status |
+|---|---|---|---|
+| Geoid (EGM2008) | 2.839 / 2.721 (gap 4.1%) | 0.86 (0.92) → **report ~0.9** | **in-regime** — 2.1/2.2/2.3 apply |
+| Magnetic main (IGRF-13) | 7.509 / 6.848 (gap 8.8%) | 2.92 (3.25) — **effective only** | **off-asymptotic** (13-deg band, ~97% dipole) — 2.5 |
+| Crustal (NGDC-720) | -0.455 / 1.495 (diverge) | **none** | **outside** — measured slope only; never write alpha=0.25 — 2.6 |
+
+### Phase 2 deliverables
+- `geoid/geoid_paper_arxiv_overleaf/theoretical_framework.tex` — `\section{Theoretical
+  Framework}` (2.1–2.6) as cited standard results; uses numbers.tex macros; 16 cite
+  keys; standalone test-compile clean (3× pdflatex + bibtex, 0 undefined, 2 pp).
+  Folds into main.tex (replacing "Mathematical Background") at Phase **5.2**.
+- `geoid/geoid_paper_arxiv_overleaf/references_phase2.bib` — 6 new framework cites
+  (eckart1936, mirsky1960, pinkus1985, kamzolov1982, atkinson2012spherical,
+  daixu2013); DRAFT — web-confirm + merge into references.bib at Phase **5.9**.
+- `phase2_framework_check.py`, `PHASE2_VERIFICATION.md` — reproducible corroboration
+  + verification record (Phase 2 gate evidence).
 
 ## Gate B result (Phase 1)
 
@@ -136,10 +175,15 @@ from the public record.
 
 ---
 
-## NEXT: Session 3 (Phase 2 — Theoretical Framework)
+## NEXT: Session 4 (Phase 3 — Experiments / Novelty Core)
 
-See ROADMAP.md Phase 2 (tasks 2.1–2.6): the slope law p=(1−α)/2 (Euler–Maclaurin),
-the Sobolev identity, Kolmogorov n-width, Eckart–Young, the magnetic finite-band
-caveat, and the Kaula-departure / crustal near-white notes — all as *cited
-framework*, never as "ours". The Phase 1 spectral indices α (2.84 / 7.51 / −0.46)
-and the (1−α)/2 caveats already feed directly into 2.1/2.5/2.6.
+Phase 2 is complete and gated PASS. Next is ROADMAP **Phase 3** (the novelty core,
+the long pole): Components 1–6 — effective spectral bandlimit (3.4, Gate C),
+rate-distortion floor (3.5), operational codec gap (3.6), planetary Moon/Mars
+(3.1), temporal IGRF (3.3), additional functionals (3.2), radius dependence (3.7),
+anisotropy/best-N-term null (3.8), resolution table (3.9), SH-vs-wavelet (3.10,
+Gate D), Table II (3.11). The verified framework feeds the interpretation:
+`eta_coeff=1` (n-width, 2.3) is the coefficient-optimality baseline against which
+the rate-distortion bit-efficiency `eta_bits` (3.5/3.6) is contrasted; the geoid
+`s*≈0.9` and the off-asymptotic main/crustal scoping bound which fields the
+framework's analytic `(1-alpha)/2` column (Table II) may report.
