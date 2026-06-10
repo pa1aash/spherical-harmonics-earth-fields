@@ -24,6 +24,9 @@ data/*.log
 geoid/geoid_paper_arxiv_overleaf/*.log
 geoid/geoid_paper_arxiv_overleaf/main.pdf
 
+# ---- generated cache (reproducible from make_figures.py --save-cache) ----
+results/cache.pkl
+
 # ---- internal tooling (intentionally not published) ----
 NHSJS Writing Prompt.md
 NHSJS Revise-After-Review-v2.2.md
