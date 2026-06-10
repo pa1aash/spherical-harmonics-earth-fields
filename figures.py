@@ -7,6 +7,8 @@ figure function returns a ready-to-paste caption string.
 from __future__ import annotations
 
 import os
+import sys
+
 import numpy as np
 import matplotlib
 
@@ -106,10 +108,24 @@ def _geoaxes(fig, spec):
 # --------------------------------------------------------------------------- #
 # Figure 1 -- gravity geoid reconstructed at four truncation degrees
 # --------------------------------------------------------------------------- #
-def figure1_reconstructions(grav):
-    s = grav["s"]
+def figure1_reconstructions(grav, precomputed_maps=None):
+    """Render figure 1.
+
+    Parameters
+    ----------
+    grav : dict
+        Gravity field dict (must contain 's', 'map_degrees', 'map_lmax').
+    precomputed_maps : list of dict, optional
+        If provided, each dict must have keys 'lmax', 'lons', 'lats', 'data'.
+        When supplied these arrays are used directly instead of calling
+        map_arrays() on grav['s'].
+    """
     degs = grav["map_degrees"]
-    maps = [map_arrays(s, d, grav["map_lmax"]) for d in degs]
+    if precomputed_maps is not None:
+        maps = [(m["lons"], m["lats"], m["data"]) for m in precomputed_maps]
+    else:
+        s = grav["s"]
+        maps = [map_arrays(s, d, grav["map_lmax"]) for d in degs]
     full = maps[-1][2]
     vmax = float(np.ceil(np.percentile(np.abs(full), 99.5) / 10) * 10)
 
@@ -315,14 +331,34 @@ def figure4_pareto(results):
 # --------------------------------------------------------------------------- #
 # Figure 5 -- residual (lost) field at the l_max where eps ~ 5%
 # --------------------------------------------------------------------------- #
-def figure5_residual(grav_res):
+def figure5_residual(grav_res, precomputed=None):
+    """Render figure 5.
+
+    Parameters
+    ----------
+    grav_res : dict
+        Gravity result dict (must contain 'field' with 's', 'lref', 'map_lmax'
+        and 'thresholds').
+    precomputed : dict, optional
+        If provided, must have keys 'lons', 'lats', 'resid', 'l_use', 'lref'.
+        When supplied these arrays are used directly instead of calling
+        map_arrays() on grav_res['field']['s'].
+    """
     grav = grav_res["field"]
-    s = grav["s"]
-    l5 = grav_res["thresholds"][0.05]
-    l_use = int(round(l5))
-    lons, lats, ref = map_arrays(s, grav["lref"], grav["map_lmax"])
-    _, _, trunc = map_arrays(s, l_use, grav["map_lmax"])
-    resid = ref - trunc
+    if precomputed is not None:
+        lons = precomputed["lons"]
+        lats = precomputed["lats"]
+        resid = precomputed["resid"]
+        l_use = precomputed["l_use"]
+        lref = precomputed["lref"]
+    else:
+        s = grav["s"]
+        l5 = grav_res["thresholds"][0.05]
+        l_use = int(round(l5))
+        lref = grav["lref"]
+        lons, lats, ref = map_arrays(s, lref, grav["map_lmax"])
+        _, _, trunc = map_arrays(s, l_use, grav["map_lmax"])
+        resid = ref - trunc
     vmax = float(np.ceil(np.percentile(np.abs(resid), 99.5)))
 
     fig = plt.figure(figsize=(9.5, 5.2))
@@ -346,7 +382,7 @@ def figure5_residual(grav_res):
            "short-wavelength geoid anomalies are largest because the supporting "
            "masses are only partially isostatically compensated. We report this "
            "spatial association qualitatively and do not quantify a "
-           "geoid--topography correlation here." % (grav["lref"], l_use))
+           "geoid--topography correlation here." % (lref, l_use))
     return paths, cap
 
 
@@ -360,3 +396,87 @@ def write_captions(captions):
         for name, cap in captions:
             fh.write("## %s\n\n%s\n\n" % (name, cap))
     return path
+
+
+# --------------------------------------------------------------------------- #
+# CLI entry point: figures.py --from-cache PATH
+# --------------------------------------------------------------------------- #
+def main():
+    import argparse
+    import pickle
+
+    p = argparse.ArgumentParser(
+        description=(
+            "Render all 5 figures from a pre-computed results cache (.pkl) "
+            "produced by make_figures.py --save-cache. No data download required."
+        )
+    )
+    p.add_argument(
+        "--from-cache", required=True, metavar="PATH",
+        help="Path to the .pkl cache file written by make_figures.py --save-cache.",
+    )
+    p.add_argument(
+        "--outdir", default=C.DIR_FIGURES, metavar="PATH",
+        help="Output directory for figure files. Default: %(default)s",
+    )
+    args = p.parse_args()
+
+    # ---- load cache ----------------------------------------------------------
+    print("Loading cache from %s ..." % args.from_cache)
+    with open(args.from_cache, "rb") as fh:
+        cache = pickle.load(fh)
+
+    results_stripped = cache["results_stripped"]
+    fig1_maps = cache["fig1_maps"]
+    fig5_data = cache["fig5_data"]
+
+    # Patch outdir into C so _save() writes to the right place.
+    C.DIR_FIGURES = args.outdir
+    os.makedirs(C.DIR_FIGURES, exist_ok=True)
+
+    # ---- figure 1 (uses precomputed maps) ------------------------------------
+    # Reconstruct a minimal grav dict for the caption generator.
+    grav_field_stub = {
+        "map_degrees": cache["map_degrees"],
+        "label": cache["grav_label"],
+        "lref": cache["grav_lref"],
+        "map_lmax": cache["grav_map_lmax"],
+        "s": None,  # not needed; precomputed_maps supplied
+    }
+    p1, cap1 = figure1_reconstructions(grav_field_stub,
+                                       precomputed_maps=fig1_maps)
+    print(p1[0], "PASS")
+
+    # ---- figures 2, 3, 4 (use results_stripped -- no SHCoeffs needed) --------
+    grav_res = results_stripped[0]
+    mag_res = results_stripped[1]
+
+    p2, cap2 = figure2_error_curves(results_stripped)
+    print(p2[0], "PASS")
+
+    p3, cap3 = figure3_spectra(grav_res, mag_res)
+    print(p3[0], "PASS")
+
+    p4, cap4 = figure4_pareto(results_stripped)
+    print(p4[0], "PASS")
+
+    # ---- figure 5 (uses precomputed residual map) ----------------------------
+    p5, cap5 = figure5_residual(grav_res, precomputed=fig5_data)
+    print(p5[0], "PASS")
+
+    # ---- captions ------------------------------------------------------------
+    captions = [
+        ("Figure 1", cap1),
+        ("Figure 2", cap2),
+        ("Figure 3", cap3),
+        ("Figure 4", cap4),
+        ("Figure 5", cap5),
+    ]
+    cap_path = write_captions(captions)
+    print(cap_path, "PASS")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
