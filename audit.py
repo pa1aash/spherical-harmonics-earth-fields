@@ -205,8 +205,32 @@ def main():
     slope_mR = S.fit_loglog(lmax_m[mask], eps_mR[mask])[0]
     print("  decay exponent p_hat (RAW) = %+.3f" % slope_mR)
     print("  monotonic (RAW): %s" % bool(np.all(np.diff(eps_mR) <= 1e-9)))
+
+    # 1.8 fit-range sensitivity: refit EXCLUDING the degree-1 dipole (l=2..12).
+    # The dipole carries ~97% of the B_r power, so the 13-degree slope is partly
+    # a dipole-dominance summary statistic; this quantifies how much the exponent
+    # depends on including l=1, for both the eps-OLS slope and the spectrum fit.
+    mask2 = (lmax_m >= 2) & (lmax_m <= 12)
+    slope_mR_no1 = S.fit_loglog(lmax_m[mask2], eps_mR[mask2])[0]
+    a_full = S.fit_spectrum(Pl_m_raw, (1, 12))
+    a_no1 = S.fit_spectrum(Pl_m_raw, (2, 12))
+    shift_ols = abs(slope_mR_no1 - slope_mR)
+    shift_p = abs(a_no1["p_hat"] - a_full["p_hat"])
+    print("  fit-range sensitivity (exclude dipole l=1):")
+    print("    eps-OLS slope   l=1..12 = %+.3f  l=2..12 = %+.3f  |shift| = %.3f"
+          % (slope_mR, slope_mR_no1, shift_ols))
+    print("    spectrum p_hat  l=1..12 = %+.3f  l=2..12 = %+.3f  |shift| = %.3f"
+          % (a_full["p_hat"], a_no1["p_hat"], shift_p))
+    big = shift_ols > 0.05 or shift_p > 0.05
+    print("    --> %s" % ("shift > 0.05: the 13-degree slope is a SUMMARY "
+                          "STATISTIC reflecting dipole dominance (noted in "
+                          "Limitations)." if big else
+                          "shift <= 0.05: slope robust to excluding the dipole."))
     report["magnetic"] = dict(thr=d_mR, slope=slope_mR,
-                              spec_rel=float(spec_rel.max()))
+                              spec_rel=float(spec_rel.max()),
+                              slope_no_dipole=slope_mR_no1,
+                              fit_range_shift=shift_ols,
+                              p_shift_no_dipole=shift_p)
 
     # ===================== MAGNETIC crustal (NGDC-720) =====================
     print("\n##### MAGNETIC crustal (NGDC-720 B_r, l_ref=%d) [SECONDARY] #####"
