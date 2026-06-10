@@ -6,7 +6,7 @@ Figure 1. Earth's geoid undulation $N$ (height of the geoid above the WGS84 elli
 
 ## Figure 2
 
-Figure 2. Relative $L^2(S^2)$ reconstruction error $\varepsilon(\ell_{\max})=\lVert f-S_{\ell_{\max}}f\rVert/\lVert f\rVert$ (area-weighted, log--log) for the EGM2008 geoid and the IGRF-13 radial field $B_r$. Shaded bands are bootstrap 95% confidence intervals over random area-weighted grid-cell subsets; dashed lines are log--log OLS fits with empirical decay exponents $\hat{p}$; squares mark where $\varepsilon$ crosses 10, 5 and 1%. The magnetic field decays far more steeply and is intrinsically limited to $\ell\le13$.
+Figure 2. Relative $L^2(S^2)$ reconstruction error $\varepsilon(\ell_{\max})=\lVert f-S_{\ell_{\max}}f\rVert/\lVert f\rVert$ (area-weighted, log--log) for the EGM2008 geoid and the IGRF-13 radial field $B_r$. The error is the exact area-weighted Parseval ratio, so each curve is deterministic; the legend gives the decay exponent $\hat{p}=(1-\alpha)/2$ from a weighted fit of the degree-variance spectrum, with its standard error. Black dashed lines are the $\varepsilon$-OLS cross-check fits; squares mark where $\varepsilon$ crosses 10, 5 and 1%. The magnetic field decays far more steeply and is intrinsically limited to $\ell\le13$.
 
 ## Figure 3
 
