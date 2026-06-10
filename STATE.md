@@ -1,8 +1,53 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 2 (Theoretical Framework)  
-**Gate A:** PASS · **Gate B:** PASS · **Phase 2 gate:** PASS  
-**Last updated:** 2026-06-10
+**Phase done:** 3a (Experiments / Novelty Core — tasks 3.1–3.7)  
+**Gate A:** PASS · **Gate B:** PASS · **Phase 2 gate:** PASS · **Gate C:** PASS  
+**Last updated:** 2026-06-11
+
+---
+
+## Phase 3a result (Experiments / Novelty Core, tasks 3.1–3.7) — Gate C PASS
+
+Components 1, 2, 3, 5 plus the planetary / functional / temporal base. All
+deterministic, all code-reviewed (voltagent-qa-sec:code-reviewer) and committed
+per task; **117 pytest pass**.
+
+### 🚦 GATE C: PASS — effective bandlimit lands meaningfully below nominal lmax
+
+Gravity (EGM2008) signal-vs-noise degree-variance crossover, from the model's OWN
+calibrated commission errors: **l_useful = 1787** (per-degree S_ℓ<N_ℓ) / **1573**
+(cumulative tail) vs **l_nominal = 2190** — ~18–28% of the band is noise-dominated.
+Independently reproduced; signal/error cross-check 4.6e-16. SNR(360)=61.5, <10 at
+ℓ=879, <2 at ℓ=1456. Magnetic: **signal-dominated across its whole 13-degree band**
+(l_useful = l_nominal = 13) — the contrast. **⇒ bandlimit is headline-capable,
+J. Geodesy in play.** Honest scope: 1787 sits FAR above the compression range
+(geoid hits 1% at degree 191, SNR≈190), so it characterizes EGM2008's information
+ceiling / effective resolution, NOT practical truncation savings.
+
+### Task results (one row per committed task)
+
+| Task | Output | Headline result |
+|---|---|---|
+| 3.1 planetary | `planetary.csv` | Earth row reproduces headline (−0.861, l@1%=191.2); **Mars −1.13 > Moon −0.96 > Earth −0.86** (planetary geoids redder/more compressible). Moon GRGM1200B+Moon2015; Mars GMM3 (MRO120D absent)+Mars2009 |
+| 3.2 functionals | `functionals.csv` | geoid −0.90 > disturbance −0.25 > anomaly −0.24 > T_rr −0.08 (radial derivatives un-redden → less compressible); dist/anom/T_rr α<1 = off-framework. Moved eps_from_degree_variance + NORMAL_CBAR into shtrunc (single source) |
+| 3.3 temporal | `temporal_igrf.csv` | 1900–2025, per-epoch effective lref (10 pre-2000, 13 from 2000); 2020 reproduces −2.924/7.509. Secular flattening: dipole frac 0.971→0.936, l@1% 5.62→5.86 |
+| 3.4 bandlimit | `bandlimit.csv` | Gate C (above) |
+| 3.5 rate-distortion | `water_fill.json` | B_WF floor; float32/floor ratio **eps-dependent** (gravity 12.9×@5%→11.3×@1%, magnetic 11.7×→7.8×, crustal 7.6×→4.9×) |
+| 3.6 codec gap | `codec_gap.json` | η_bits=B_real/B_WF (gap above floor) gravity 1.36→1.59, magnetic 1.33→1.11, crustal 1.21→1.14; float32/entropy saving ~5–13×; all eps-dependent |
+| 3.7 radius | `radius_compressibility.csv` | IGRF reversal: surface l@1%=5.86/slope −2.92 → CMB l@1%=12.96/slope −0.43 (downward-continuation un-reddening) |
+
+### Phase 3a commits
+fb8694b (3.2), 19ac71e (3.1), 0edba2c (3.4), add099b (3.3), ad1ac63 (3.5),
+db442f7 (3.7), 39a9710 (3.6). New test files: test_functionals, test_bandlimit_synthetic,
+test_ratedist, test_radius, test_codec.
+
+### Notes for Phase 5 (writing)
+- **ROADMAP Appendix A C3 typo** (line 200): `η_bits = B_real/B_float32` is wrong;
+  the correct definition (line 121) is `B_real/B_WF`. The code uses the correct one.
+- **functionals geoid −0.898** (raw-Stokes path) vs Table I **−0.861** (round-tripped)
+  = latitude-dependent Bruns/γ factor; `functionals.csv` `method` column documents it.
+- η_coeff=1 (Phase 2 n-width) is the coefficient-optimality baseline; 3.5/3.6 quantify
+  the bit-inefficiency η_bits against it (Discussion 5.3 material).
 
 ---
 
@@ -175,15 +220,18 @@ from the public record.
 
 ---
 
-## NEXT: Session 4 (Phase 3 — Experiments / Novelty Core)
+## NEXT: Session 5 (Phase 3 headline / remainder)
 
-Phase 2 is complete and gated PASS. Next is ROADMAP **Phase 3** (the novelty core,
-the long pole): Components 1–6 — effective spectral bandlimit (3.4, Gate C),
-rate-distortion floor (3.5), operational codec gap (3.6), planetary Moon/Mars
-(3.1), temporal IGRF (3.3), additional functionals (3.2), radius dependence (3.7),
-anisotropy/best-N-term null (3.8), resolution table (3.9), SH-vs-wavelet (3.10,
-Gate D), Table II (3.11). The verified framework feeds the interpretation:
-`eta_coeff=1` (n-width, 2.3) is the coefficient-optimality baseline against which
-the rate-distortion bit-efficiency `eta_bits` (3.5/3.6) is contrasted; the geoid
-`s*≈0.9` and the off-asymptotic main/crustal scoping bound which fields the
-framework's analytic `(1-alpha)/2` column (Table II) may report.
+Phase 3a (3.1–3.7) is complete and **Gate C PASS**. Remaining Phase 3 tasks:
+- **3.8** anisotropy / best-N-term gap (expect a NULL result — gap <0.3% at 1% for
+  the geoid; confirms SH ≈ best-N-term globally, supports η_coeff=1.0). Table I footnote.
+- **3.9** resolution table (degree ↔ half-wavelength ↔ coeffs) + fix the "200 m" error
+  (ℓ=2190 → 9.1 km, NOT 200 m).
+- **3.10** SH-vs-wavelet showdown — **Gate D** (does the geoid-vs-magnetic bifurcation
+  appear? Yes → J. Geodesy headline; No → negative result, stay C&G).
+- **3.11** Table II skeleton (planetary/temporal/functionals + analytic (1−α̂)/2 column);
+  fill from 3.1–3.3 + this session's CSVs.
+
+Gate C is positive, so the bandlimit + RD/codec story (Components 1–3) plus the
+cross-planetary and radius results give a strong C&G submission with J. Geodesy
+upside; Gate D (3.10) decides whether the wavelet bifurcation adds a second headline.
