@@ -14,6 +14,7 @@ and runs the Parseval and monotonicity verifications (PASS/FAIL).
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import platform
@@ -53,9 +54,70 @@ def _versions():
     return v
 
 
+def parse_args():
+    p = argparse.ArgumentParser(
+        description=(
+            "End-to-end reproduction of the spherical-harmonic truncation study. "
+            "All overrides propagate into config.C before any computation begins."
+        )
+    )
+    p.add_argument(
+        "--seed", type=int, default=C.RANDOM_SEED,
+        metavar="INT",
+        help="Random seed (provenance only; analysis is fully deterministic). "
+             "Default: %(default)s",
+    )
+    p.add_argument(
+        "--lref", type=int, default=C.GRAV_LREF,
+        metavar="INT",
+        help="Gravity reference degree override (also rebuilds GRAV_LMAX_LIST). "
+             "Default: %(default)s",
+    )
+    p.add_argument(
+        "--outdir", type=str, default=C.DIR_RESULTS,
+        metavar="PATH",
+        help="Output directory for results tables. Default: %(default)s",
+    )
+    p.add_argument(
+        "--fields", nargs="+",
+        choices=["gravity", "magnetic", "lithospheric"],
+        default=["gravity", "magnetic", "lithospheric"],
+        metavar="FIELD",
+        help="Which fields to analyse. Choices: gravity magnetic lithospheric. "
+             "Default: all three.",
+    )
+    p.add_argument(
+        "--no-litho", action="store_true", default=False,
+        help="Shorthand to exclude the lithospheric field "
+             "(equivalent to omitting 'lithospheric' from --fields).",
+    )
+    p.add_argument(
+        "--save-cache", type=str, default=None,
+        metavar="PATH",
+        help="If given, save a results cache .pkl file to this path after computing.",
+    )
+    return p.parse_args()
+
+
 def main():
+    args = parse_args()
+
+    # ---------------------------------------------------------------- apply CLI overrides
+    C.RANDOM_SEED = args.seed
+    if args.lref != C.GRAV_LREF:
+        C.GRAV_LREF = args.lref
+        C.GRAV_LMAX_LIST = C._logspaced_degrees(args.lref)
+
+    outdir = args.outdir
+
+    # Resolve effective fields list (--no-litho is a shorthand for dropping lithospheric)
+    effective_fields = list(args.fields)
+    if args.no_litho and "lithospheric" in effective_fields:
+        effective_fields.remove("lithospheric")
+    include_litho = "lithospheric" in effective_fields
+
     os.makedirs(C.DIR_FIGURES, exist_ok=True)
-    os.makedirs(C.DIR_RESULTS, exist_ok=True)
+    os.makedirs(outdir, exist_ok=True)
 
     print("=" * 72)
     print("Spherical-harmonic spectral truncation of Earth's fields (Seed 1A)")
@@ -70,12 +132,17 @@ def main():
     grav_field = S.gravity_scalar_field()
     mag_field = S.magnetic_scalar_field()
     fields = [grav_field, mag_field]
-    litho_field = S.lithospheric_scalar_field() if C.INCLUDE_LITHOSPHERIC else None
+    litho_field = S.lithospheric_scalar_field() if (C.INCLUDE_LITHOSPHERIC and include_litho) else None
     if litho_field is not None:
         fields.append(litho_field)
     for f in fields:
         print("   - %-28s l_ref=%-4d grid=%-4d  %s"
               % (f["label"], f["lref"], f["lmax_grid"], "[%s]" % f["units"]))
+
+    # Per-field independent RNGs (analysis is deterministic today; this ensures
+    # future stochastic steps cannot introduce field-order dependence).
+    root_rng = np.random.default_rng(C.RANDOM_SEED)
+    field_rngs = root_rng.spawn(len(fields))  # one independent RNG per field
 
     # ----------------------------------------------------------------- analyse
     print("\n[2/5] Computing eps(l_max), spectrum/jackknife fits, thresholds ...")
@@ -101,7 +168,13 @@ def main():
 
     # ----------------------------------------------------------------- results
     print("\n[4/5] Writing results tables ...")
-    write_results(results, versions)
+    write_results(results, versions, outdir)
+
+    # ----------------------------------------------------------------- cache
+    if args.save_cache is not None:
+        print("\n[4b/5] Saving results cache to %s ..." % args.save_cache)
+        save_results_cache(args.save_cache, results, grav_field)
+        print("   - cache written:", args.save_cache)
 
     # ----------------------------------------------------------------- verify
     print("\n[5/5] Verification")
@@ -126,8 +199,72 @@ def main():
 
 
 # --------------------------------------------------------------------------- #
-def write_results(results, versions):
+def save_results_cache(path, results, grav_field):
+    """Pickle everything figures.py needs to render all 5 figures without
+    re-downloading any data.
+
+    The pickle dict contains:
+      results_stripped  -- copy of results with each field['s'] set to None
+      fig1_maps         -- pre-computed map arrays for figure 1
+      fig5_data         -- pre-computed residual map for figure 5
+      map_degrees       -- grav_field['map_degrees']
+      grav_label        -- grav_field['label']
+      grav_lref         -- grav_field['lref']
+      grav_map_lmax     -- grav_field['map_lmax']
+    """
+    import copy
+    import pickle
+
+    # ---- results_stripped: deep-copy then null out SHCoeffs objects ----------
+    results_stripped = []
+    for r in results:
+        r2 = copy.deepcopy(r)
+        r2["field"]["s"] = None
+        results_stripped.append(r2)
+
+    # ---- fig1_maps: one dict per map_degree ---------------------------------
+    s_grav = grav_field["s"]
+    fig1_maps = []
+    for d in grav_field["map_degrees"]:
+        lons, lats, data = F.map_arrays(s_grav, d, grav_field["map_lmax"])
+        fig1_maps.append({"lmax": d, "lons": lons, "lats": lats, "data": data})
+
+    # ---- fig5_data: residual map at the ~5% threshold -----------------------
+    grav_res = results[0]
+    l5 = grav_res["thresholds"][0.05]
+    l_use = int(round(l5))
+    lons_ref, lats_ref, ref_map = F.map_arrays(
+        s_grav, grav_field["lref"], grav_field["map_lmax"])
+    _, _, trunc_map = F.map_arrays(s_grav, l_use, grav_field["map_lmax"])
+    resid = ref_map - trunc_map
+    fig5_data = {
+        "lons": lons_ref,
+        "lats": lats_ref,
+        "resid": resid,
+        "l_use": l_use,
+        "lref": grav_field["lref"],
+        "label": grav_field["label"],
+    }
+
+    data = {
+        "results_stripped": results_stripped,
+        "fig1_maps": fig1_maps,
+        "fig5_data": fig5_data,
+        "map_degrees": grav_field["map_degrees"],
+        "grav_label": grav_field["label"],
+        "grav_lref": grav_field["lref"],
+        "grav_map_lmax": grav_field["map_lmax"],
+    }
+    with open(path, "wb") as fh:
+        pickle.dump(data, fh)
+
+
+# --------------------------------------------------------------------------- #
+def write_results(results, versions, outdir=None):
     import pandas as pd
+    if outdir is None:
+        outdir = C.DIR_RESULTS
+    os.makedirs(outdir, exist_ok=True)
 
     # thresholds.csv  (marker levels 15/10/5/2.5/1%).  The error curve is the
     # exact area-weighted Parseval ratio, so each crossing degree is a
@@ -148,7 +285,7 @@ def write_results(results, versions):
                              frac_coeffs_retained=None if cr is None else round(cr, 6),
                              n_coeffs=ncoef, l_ref=f["lref"]))
     df_thr = pd.DataFrame(rows)
-    df_thr.to_csv(os.path.join(C.DIR_RESULTS, "thresholds.csv"), index=False)
+    df_thr.to_csv(os.path.join(outdir, "thresholds.csv"), index=False)
 
     # epsilon_curves.csv
     crows = []
@@ -163,7 +300,7 @@ def write_results(results, versions):
                               frac_coeffs_retained=cr[i],
                               n_coeffs=int((lv + 1) ** 2)))
     pd.DataFrame(crows).to_csv(
-        os.path.join(C.DIR_RESULTS, "epsilon_curves.csv"), index=False)
+        os.path.join(outdir, "epsilon_curves.csv"), index=False)
 
     # fit.json
     fit = dict(seed=C.RANDOM_SEED,
@@ -195,7 +332,7 @@ def write_results(results, versions):
             quadrature_area_error=r["qa"]["area_err"],
             quadrature_parseval_rel_error=r["qa"]["rel_err"],
             provenance=f["provenance"])
-    with open(os.path.join(C.DIR_RESULTS, "fit.json"), "w") as fh:
+    with open(os.path.join(outdir, "fit.json"), "w") as fh:
         json.dump(fit, fh, indent=2)
 
     # summary.txt
@@ -263,18 +400,20 @@ def write_results(results, versions):
                  "~191 to ~219. The decay exponent and the qualitative gap are")
     lines.append("    robust to this choice. Magnetic results are verified against "
                  "the raw Gauss coefficients to ~1e-13 (no such sensitivity).")
-    with open(os.path.join(C.DIR_RESULTS, "summary.txt"), "w") as fh:
+    with open(os.path.join(outdir, "summary.txt"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
 
-    _write_numbers_tex(results)
+    _write_numbers_tex(results, outdir)
     print("   - thresholds.csv, epsilon_curves.csv, fit.json, summary.txt, numbers.tex")
 
 
 # --------------------------------------------------------------------------- #
-def _write_numbers_tex(results):
+def _write_numbers_tex(results, outdir=None):
     """Emit results/numbers.tex (and a copy next to main.tex) with \\newcommand
     macros for every headline number.  Rerun make_figures.py + recompile to
     propagate any change end-to-end with zero manual .tex edits."""
+    if outdir is None:
+        outdir = C.DIR_RESULTS
 
     def _fmt(v, decimals=3):
         return "%.*f" % (decimals, v)
@@ -350,7 +489,7 @@ def _write_numbers_tex(results):
             tex_lines.append("\\newcommand{%s}{%s}" % (cmd, val))
 
     content = "\n".join(tex_lines) + "\n"
-    canonical = os.path.join(C.DIR_RESULTS, "numbers.tex")
+    canonical = os.path.join(outdir, "numbers.tex")
     with open(canonical, "w") as fh:
         fh.write(content)
     # Copy next to main.tex so \input{numbers} resolves without a path.

@@ -16,6 +16,8 @@ Three independent estimators of eps(l_max) are compared:
 If (R), (G), (S) agree, the pipeline is verified from the ground up.
 """
 from __future__ import annotations
+import argparse
+import sys
 import numpy as np
 import pyshtools as pysh
 import pyshtools.datasets.Earth as Earth
@@ -122,7 +124,47 @@ def fmt_thr(d):
                      "--" if d[t] is None else "%.1f" % d[t]) for t in THRESH)
 
 
+def parse_args():
+    p = argparse.ArgumentParser(
+        description=(
+            "Independent audit: re-derive key quantities from raw spherical-harmonic "
+            "coefficients and cross-check against the pipeline outputs."
+        )
+    )
+    p.add_argument(
+        "--lref", type=int, default=C.GRAV_LREF,
+        metavar="INT",
+        help="Override gravity reference degree (also rebuilds GRAV_LMAX_LIST). "
+             "Default: %(default)s",
+    )
+    p.add_argument(
+        "--fields", nargs="+",
+        choices=["gravity", "magnetic", "lithospheric"],
+        default=["gravity", "magnetic", "lithospheric"],
+        metavar="FIELD",
+        help="Which fields to audit. Choices: gravity magnetic lithospheric. "
+             "Default: all three.",
+    )
+    p.add_argument(
+        "--no-litho", action="store_true", default=False,
+        help="Skip the lithospheric (crustal) audit block.",
+    )
+    return p.parse_args()
+
+
 def main():
+    args = parse_args()
+
+    # ---------------------------------------------------------------- apply CLI overrides
+    if args.lref != C.GRAV_LREF:
+        C.GRAV_LREF = args.lref
+        C.GRAV_LMAX_LIST = C._logspaced_degrees(args.lref)
+
+    effective_fields = list(args.fields)
+    if args.no_litho and "lithospheric" in effective_fields:
+        effective_fields.remove("lithospheric")
+    include_litho = "lithospheric" in effective_fields
+
     print("=" * 78)
     print("INDEPENDENT AUDIT  (recomputed from raw coefficients; seed %d)"
           % C.RANDOM_SEED)
@@ -229,29 +271,30 @@ def main():
                               p_shift_no_dipole=shift_p)
 
     # ===================== MAGNETIC crustal (NGDC-720) =====================
-    print("\n##### MAGNETIC crustal (NGDC-720 B_r, l_ref=%d) [SECONDARY] #####"
-          % C.LITHO_LREF)
-    try:
-        ngdc = Earth.NGDC_720_V3(lmax=C.LITHO_LREF)
-        lmax_l = np.array(sorted(set(C.LITHO_LMAX_LIST)))
-        Pl_l_raw = raw_Br_degree_variance(ngdc, C.LITHO_LREF)
-        # crustal model is zero below degree 16
-        nz = np.nonzero(Pl_l_raw)[0]
-        lmin_l = int(nz.min())
-        eps_lR = eps_from_degree_variance(Pl_l_raw, lmax_l, lmin=lmin_l)
-        d_lR = thresholds_from(lmax_l, eps_lR)
-        fr = C.LITHO_FIT_RANGE; mask = (lmax_l >= fr[0]) & (lmax_l <= fr[1])
-        slope_lR = S.fit_loglog(lmax_l[mask], eps_lR[mask])[0]
-        print("  lowest non-zero degree = %d  (main field removed)" % lmin_l)
-        print("  RAW-Parseval thresholds : %s" % fmt_thr(d_lR))
-        print("  decay exponent p_hat (RAW) = %+.3f  (vs gravity %+.3f)"
-              % (slope_lR, report["gravity"]["slope"]))
-        print("  --> crustal decays %s than gravity"
-              % ("SLOWER" if abs(slope_lR) < abs(report["gravity"]["slope"])
-                 else "faster"))
-        report["lithospheric"] = dict(thr=d_lR, slope=slope_lR, lmin=lmin_l)
-    except Exception as exc:
-        print("  NGDC-720 unavailable:", exc)
+    if include_litho:
+        print("\n##### MAGNETIC crustal (NGDC-720 B_r, l_ref=%d) [SECONDARY] #####"
+              % C.LITHO_LREF)
+        try:
+            ngdc = Earth.NGDC_720_V3(lmax=C.LITHO_LREF)
+            lmax_l = np.array(sorted(set(C.LITHO_LMAX_LIST)))
+            Pl_l_raw = raw_Br_degree_variance(ngdc, C.LITHO_LREF)
+            # crustal model is zero below degree 16
+            nz = np.nonzero(Pl_l_raw)[0]
+            lmin_l = int(nz.min())
+            eps_lR = eps_from_degree_variance(Pl_l_raw, lmax_l, lmin=lmin_l)
+            d_lR = thresholds_from(lmax_l, eps_lR)
+            fr = C.LITHO_FIT_RANGE; mask = (lmax_l >= fr[0]) & (lmax_l <= fr[1])
+            slope_lR = S.fit_loglog(lmax_l[mask], eps_lR[mask])[0]
+            print("  lowest non-zero degree = %d  (main field removed)" % lmin_l)
+            print("  RAW-Parseval thresholds : %s" % fmt_thr(d_lR))
+            print("  decay exponent p_hat (RAW) = %+.3f  (vs gravity %+.3f)"
+                  % (slope_lR, report["gravity"]["slope"]))
+            print("  --> crustal decays %s than gravity"
+                  % ("SLOWER" if abs(slope_lR) < abs(report["gravity"]["slope"])
+                     else "faster"))
+            report["lithospheric"] = dict(thr=d_lR, slope=slope_lR, lmin=lmin_l)
+        except Exception as exc:
+            print("  NGDC-720 unavailable:", exc)
 
     # ===================== verdicts =====================
     print("\n" + "=" * 78)
@@ -283,8 +326,14 @@ def main():
         lv = report["lithospheric"]
         print("  CRUSTAL  : %s   p_hat=%+.2f  (decays SLOWER than gravity)"
               % (fmt_thr(lv["thr"]), lv["slope"]))
-    return report
+    gv = report["gravity"]
+    mg = report["magnetic"]
+    tol = 5e-3
+    ok = (gv["aw_agree"] < tol and gv["aw_effect"] > 0.02
+          and mg["spec_rel"] < 1e-6 and gv["mono"])
+    print("\nAUDIT %s" % ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
