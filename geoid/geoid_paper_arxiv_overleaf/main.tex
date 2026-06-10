@@ -266,7 +266,9 @@ magnetic grids are oversampled (bandwidth 90 and 133) for additional cells.
 \rh{Uncertainty, fitting and thresholds.}
 Confidence intervals were obtained by bootstrapping: for each field, 1000 random
 subsets of 30 percent of the grid cells were drawn (NumPy default generator,
-fixed seed 20240606), and the area-weighted error was recomputed on each subset,
+fixed seed 20240606\footnote{The value 20240606 is an arbitrary fixed integer
+chosen to make the results exactly reproducible; it carries no date meaning.}),
+and the area-weighted error was recomputed on each subset,
 taking the 2.5th and 97.5th percentiles as the 95 percent interval. The decay
 was summarised by an ordinary-least-squares fit of $\log_{10}\eps$ against
 $\log_{10}\lmax$ over an intermediate range that avoids the low-degree head and
