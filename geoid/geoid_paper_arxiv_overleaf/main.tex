@@ -193,7 +193,9 @@ degrees, the error in \eqref{eq:eps} has the closed form
   \label{eq:parseval}
 \end{equation}
 Equation~\eqref{eq:parseval} is the analytic prediction against which the
-grid-based error is checked. It also shows that the shape of the
+grid-based error is checked. It is written for the squared error $\eps^2$;
+every error curve and tabulated value reported below is $\eps$ itself, the
+square root. Equation~\eqref{eq:parseval} also shows that the shape of the
 degree-variance spectrum controls how quickly $\eps$ falls: a spectrum
 concentrated at low degree compresses well, whereas a flat (white) spectrum
 compresses poorly.
@@ -240,7 +242,13 @@ relative to the WGS84 normal field; degrees 0 and 1 (a constant offset and the
 geocentre term) were removed, and the residual degree-2 term, which after
 ellipsoid removal is a genuine anomaly rather than the bulk flattening, was
 retained. The radial field $B_r$ was synthesised from IGRF-13 at the model
-reference radius (6371.2~km), retaining all degrees 1 through 13. The secondary
+reference radius (6371.2~km), retaining all degrees 1 through 13. The
+truncation error for the magnetic field is computed from the degree variance
+of this $B_r$ field itself, $\sigma_\ell^2(B_r) =
+\frac{(\ell+1)^2}{2\ell+1}\sum_m\big[(g_\ell^m)^2+(h_\ell^m)^2\big]$, and not
+from the Gauss-coefficient power directly; the conventional
+Lowes--Mauersberger spectrum is a rescaling of that same power, shown only for
+the spectral figure. The secondary
 crustal field was synthesised as $B_r$ from NGDC-720, which is zero below degree
 16 by construction. High-degree fields were evaluated using a stable recursion
 for the normalised associated Legendre functions~\cite{holmes2002}. Each field
@@ -486,10 +494,12 @@ truncation degree given an error tolerance.
 Several choices bound the results. The reference degrees (360 for the geoid, 13
 for the main field, 133 for the crustal field) define what counts as the full
 signal; a different reference would shift the absolute thresholds, though not the
-qualitative ordering. The geoid was synthesised with first-order Bruns, and its
-low-degree (especially degree-2) power depends on the reference-ellipsoid and
-tide-system conventions, which is the origin of the modest sensitivity of the 1
-percent threshold noted above. The crustal model is itself truncated to degree
+qualitative ordering. The geoid was synthesised with first-order Bruns, which omits a second-order
+term of order $N^2/R \sim 1$~mm for the largest undulations ($N \lesssim
+100$~m, $R \approx 6371$~km) and is therefore negligible at the metre scale
+analysed here; its low-degree (especially degree-2) power depends on the
+reference-ellipsoid and tide-system conventions, which is the origin of the
+modest sensitivity of the 1 percent threshold noted above. The crustal model is itself truncated to degree
 133 from a higher-degree model, so its threshold degrees lie close to its
 reference and are best read through its decay slope. The compression ratio
 counts coefficients only and does not model quantisation or entropy coding, so
