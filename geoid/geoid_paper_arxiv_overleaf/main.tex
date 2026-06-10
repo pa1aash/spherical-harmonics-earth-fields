@@ -74,16 +74,15 @@ accessed through the \texttt{pyshtools} library, we synthesised the geoid
 undulation and the radial magnetic field $B_r$, then computed the
 area-weighted relative $L^2$ error on the sphere between each field and its
 truncation at degree $\lmax$ using exact Gauss--Legendre quadrature.
-Confidence intervals were obtained by bootstrapping over random grid-cell
-subsets (seed 20240606), and the decay was summarised by a log--log regression
-and by the degrees at which the error falls below 10, 5 and 1 percent. The
-geoid error decays slowly (log--log slope $\gravSlope$, 95\% CI
-$[\gravSlopeCILo,\gravSlopeCIHi]$), reaching 1 percent only near degree
+The reconstruction error is the exact area-weighted Parseval ratio; the decay
+was summarised by a log--log regression of the error, with a delete-one-degree
+jackknife standard error, and by the degrees at which the error falls below 10,
+5 and 1 percent. The geoid error decays slowly (log--log slope
+$\gravSlope\pm\gravSlopeSE$), reaching 1 percent only near degree
 \gravLone---about \gravCoeffsOnePct\ coefficients. The radial main-field error
-decays far more steeply (slope $\magSlope$, 95\% CI
-$[\magSlopeCILo,\magSlopeCIHi]$), reaching 1 percent near degree \magLone,
-about \magCoeffsOnePct\ coefficients. A secondary crustal magnetic model decays
-more slowly still (slope $\lithSlope$). The
+decays far more steeply (slope $\magSlope\pm\magSlopeSE$), reaching 1 percent
+near degree \magLone, about \magCoeffsOnePct\ coefficients. A secondary crustal
+magnetic model decays more slowly still (slope $\lithSlope$). The
 grid-based error matches the analytic Parseval prediction to better than
 $10^{-13}$. The degree to which a planetary field can be truncated is governed
 by the spectral character of its source: the deep, dipole-dominated core field
@@ -143,10 +142,10 @@ do not benchmark against modern non-spherical-harmonic compressors. All
 statements are associative and descriptive rather than causal. As a brief
 overview of method, each field is synthesised on a quadrature grid that permits
 an exact area-weighted error, the error is computed against a reference
-expansion at every truncation degree, and uncertainty is quantified by
-bootstrapping over grid subsets. The analysis is cross-checked against an
-analytic prediction and against an independent recomputation from the raw
-coefficients.
+expansion at every truncation degree, and the uncertainty on the decay exponent
+is quantified by a delete-one-degree jackknife. The analysis is cross-checked
+against an analytic prediction and against an independent recomputation from the
+raw coefficients.
 
 % =====================================================================
 \section{Mathematical Background}
@@ -272,19 +271,24 @@ so that no cell is double-counted. The gravity grid has bandwidth 360; the
 magnetic grids are oversampled (bandwidth 90 and 133) for additional cells.
 
 \rh{Uncertainty, fitting and thresholds.}
-Confidence intervals were obtained by bootstrapping: for each field, 1000 random
-subsets of 30 percent of the grid cells were drawn (NumPy default generator,
-fixed seed 20240606\footnote{The value 20240606 is an arbitrary fixed integer
-chosen to make the results exactly reproducible; it carries no date meaning.}),
-and the area-weighted error was recomputed on each subset,
-taking the 2.5th and 97.5th percentiles as the 95 percent interval. The decay
-was summarised by an ordinary-least-squares fit of $\log_{10}\eps$ against
+The reconstruction error is the exact area-weighted Parseval ratio and carries
+no sampling uncertainty, so the analysis is fully deterministic.\footnote{The
+fixed integer 20240606 is retained only for provenance; with the earlier
+grid-cell ``bootstrap'' removed, no step is stochastic.} The decay was
+summarised by an ordinary-least-squares fit of $\log_{10}\eps$ against
 $\log_{10}\lmax$ over an intermediate range that avoids the low-degree head and
 the roll-off near $\lref$ (degrees 4--300 for gravity, 1--12 for the magnetic
 main field, 16--110 for the crustal field), following the established practice
-of modelling spectral decay as a power law~\cite{rapp1989}. The degrees at which
-$\eps$ crosses 15, 10, 5, 2.5 and 1 percent were located by interpolation in
-$\log_{10}\eps$.
+of modelling spectral decay as a power law~\cite{rapp1989}; the uncertainty on
+the slope is a delete-one-degree jackknife standard error. As an independent
+characterisation we also fit the degree-variance spectrum
+$\sigma_\ell^2\propto\ell^{-\alpha}$ by weighted least squares (weights
+$(2\ell+1)/2$, the Kaula inverse variances of $\ln\sigma_\ell^2$), reporting
+$\alpha$ with the misfit-scaled standard error; the asymptotic relation
+$p=(1-\alpha)/2$ recovers the measured geoid slope but is only an effective
+index for the band-limited magnetic field and does not apply to the near-white
+crustal spectrum. The degrees at which $\eps$ crosses 15, 10, 5, 2.5 and 1
+percent were located by log--log interpolation.
 
 \rh{Verification.}
 Two independent checks were applied. First, the grid-based error was compared
@@ -338,36 +342,45 @@ anticipate the contrasting error decay below.
 
 \rh{Truncation error.}
 Figure~\ref{fig:eps} presents the relative error $\eps(\lmax)$ for the geoid and
-the radial main field, with bootstrap intervals and log--log fits.
-Table~\ref{tab:headline} collects the headline numbers. For the geoid the fitted
-log--log slope is $\gravSlope$ (95\% CI $\gravSlopeCILo$ to $\gravSlopeCIHi$;
-coefficient of determination $R^2 = \gravRsq$ over degrees 4--300). The error
-reaches 10 percent near degree \gravLten, 5 percent near degree \gravLfive, 2.5
-percent near degree \gravLtwofive, and 1 percent near degree \gravLone; at
-degree 100 the error is 2.4 percent, so the field is not within 1 percent near
-degree 100. For the radial main field the slope is $\magSlope$ (95\% CI
-$\magSlopeCILo$ to $\magSlopeCIHi$; $R^2=\magRsq$ over degrees 1--12), and the
-error reaches 10, 5 and 1 percent near degrees \magLten, \magLfive\ and
-\magLone, respectively. The secondary crustal field has a much shallower slope
-of $\lithSlope$ (95\% CI $\lithSlopeCILo$ to $\lithSlopeCIHi$); its error
-remains above 10 percent until near degree \lithLten, i.e.\ it decays more
-slowly than the geoid.
+the radial main field with log--log fits; the error is the exact Parseval ratio,
+so the curves are deterministic and the uncertainty is carried by the fitted
+slope. Table~\ref{tab:headline} collects the headline numbers. For the geoid the
+fitted log--log slope is $\gravSlope\pm\gravSlopeSE$ (delete-one-degree jackknife
+standard error; $R^2 = \gravRsq$ over degrees 4--300). The error reaches 10
+percent near degree \gravLten, 5 percent near degree \gravLfive, 2.5 percent near
+degree \gravLtwofive, and 1 percent near degree \gravLone; at degree 100 the
+error is 2.4 percent, so the field is not within 1 percent near degree 100. For
+the radial main field the slope is $\magSlope\pm\magSlopeSE$ ($R^2=\magRsq$ over
+degrees 1--12); the large standard error reflects the 13-degree band, and
+excluding the degree-1 dipole steepens the slope to about $-3.65$, so this
+exponent is best read as a dipole-dominated summary statistic rather than an
+asymptotic index. The error reaches 10, 5 and 1 percent near degrees \magLten,
+\magLfive\ and \magLone, respectively. The secondary crustal field has a much
+shallower slope of $\lithSlope\pm\lithSlopeSE$; its error remains above 10
+percent until near degree \lithLten, i.e.\ it decays more slowly than the geoid.
+As an independent characterisation, a weighted fit of each degree-variance
+spectrum gives spectral indices $\alpha=\gravAlpha\pm\gravAlphaSE$ (geoid),
+$\magAlpha\pm\magAlphaSE$ (main field) and $\lithAlpha\pm\lithAlphaSE$ (crustal);
+the asymptotic relation $p=(1-\alpha)/2$ reproduces the geoid slope, but for the
+13-degree main field it is only an effective index, and for the near-white
+crustal spectrum ($\alpha<1$) it does not apply.
 
 \begin{table*}[!t]
   \centering
-  \caption{Audited headline numbers (seed 20240606). The decay exponent is the
-  log--log slope of $\eps$ against $\lmax$; thresholds are the degrees at which
+  \caption{Headline numbers (deterministic; independently audited). The decay
+  exponent is the log--log slope of $\eps$ against $\lmax$ with a
+  delete-one-degree jackknife standard error; thresholds are the degrees at which
   $\eps$ crosses each level. ``Coeffs at 1\%'' is $(\lmax+1)^2$ evaluated at the
   smallest integer degree not below the interpolated 1 percent threshold.}
   \label{tab:headline}
   \begin{tabular}{lccccc}
     \toprule
-    Field (reference degree) & Decay slope (95\% CI) & $\eps{=}10\%$ &
+    Field (reference degree) & Decay slope $\pm$ SE & $\eps{=}10\%$ &
     $\eps{=}5\%$ & $\eps{=}1\%$ & Coeffs at 1\% \\
     \midrule
-    Gravity geoid ($\lref{=}360$)       & $\gravSlope$ ($\gravSlopeCILo,\gravSlopeCIHi$) & \gravLten  & \gravLfive  & \gravLone & $\sim$\gravCoeffsOnePct \\
-    Magnetic $B_r$ ($\lref{=}13$)       & $\magSlope$ ($\magSlopeCILo,\magSlopeCIHi$)   & \magLten   & \magLfive   & \magLone  & \magCoeffsOnePct \\
-    Crustal $B_r$ ($\lref{=}133$, sec.) & $\lithSlope$ ($\lithSlopeCILo,\lithSlopeCIHi$) & \lithLten  & \lithLfive  & \lithLone & $\sim$\lithCoeffsOnePct \\
+    Gravity geoid ($\lref{=}360$)       & $\gravSlope\pm\gravSlopeSE$ & \gravLten  & \gravLfive  & \gravLone & $\sim$\gravCoeffsOnePct \\
+    Magnetic $B_r$ ($\lref{=}13$)       & $\magSlope\pm\magSlopeSE$   & \magLten   & \magLfive   & \magLone  & \magCoeffsOnePct \\
+    Crustal $B_r$ ($\lref{=}133$, sec.) & $\lithSlope\pm\lithSlopeSE$ & \lithLten  & \lithLfive  & \lithLone & $\sim$\lithCoeffsOnePct \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -376,11 +389,11 @@ slowly than the geoid.
   \centering
   \includegraphics[width=\columnwidth]{fig2_error_curves.pdf}
   \caption{Relative $L^2$ reconstruction error $\eps(\lmax)$ on log--log axes
-  for the EGM2008 geoid and the IGRF-13 radial main field. Shaded bands are
-  bootstrap 95\% confidence intervals; black dashed lines are the log--log fits;
-  squares mark the 10, 5 and 1 percent crossings. The crustal field is shown as
-  a secondary dashed curve. The intervals are narrow because the fields are
-  smooth and the error is well determined.}
+  for the EGM2008 geoid and the IGRF-13 radial main field. The error is the
+  exact area-weighted Parseval ratio, so each curve is deterministic; the legend
+  gives the fitted log--log slope with its delete-one-degree jackknife standard
+  error. Black dashed lines are the log--log fits; squares mark the 10, 5 and 1
+  percent crossings. The crustal field is shown as a secondary dashed curve.}
   \label{fig:eps}
 \end{figure}
 

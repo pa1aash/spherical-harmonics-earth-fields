@@ -79,8 +79,8 @@ framing (now in `summary.txt`, README, and the draft):
   misleading "fraction of own reference" reading.
 * **Added the requested ε≈2.5% and ε≈15% markers** (now 15/10/5/2.5/1%), and the
   curve is sampled at ~48 degrees per field, so it renders as a **smooth line**,
-  not a few markers. All five levels are tabulated with bootstrap CIs in
-  `results/thresholds.csv`.
+  not a few markers. All five levels are tabulated in
+  `results/thresholds.csv` (exact crossings).
 
 ### 5. Residual / geosignal-loss map — **VERIFIED + claim softened**
 * Confirmed it is the residual `N_ref − N_(l_max=38)`, at the degree where
@@ -116,11 +116,13 @@ re-run: **ALL CHECKS PASSED**.
 
 ## CORRECTED HEADLINE NUMBERS (audited)
 
-| Field | Decay exponent p̂ (log–log, 95% CI) | ℓ@10% | ℓ@5% | ℓ@1% | coeffs @1% |
-|---|---|---:|---:|---:|---:|
-| **Gravity** (EGM2008 geoid, ref 360) | **−0.861** (−0.864, −0.857) | 12.1 | 37.6 | **191.4** | ~37 249 |
-| **Magnetic** (IGRF-13 B_r, ref 13) | **−2.924** (−2.932, −2.916) | 2.6 | 3.5 | **5.9** | 49 |
-| *Crustal* (NGDC-720 B_r, ref 133, secondary) | *−0.248* (−0.266, −0.230) | 129.6 | 131.3 | 132.7 | ~17 956 |
+Decay exponent = directly-measured log–log slope of ε ± delete-one-degree jackknife SE (the earlier subsampling "bootstrap" was removed as statistically invalid — ε is the exact deterministic Parseval ratio). α = weighted spectral index (companion); the asymptotic p = (1−α)/2 reproduces the geoid slope, is an effective index for the 13-degree magnetic field, and does not apply to the near-white crustal spectrum (α < 1).
+
+| Field | Decay exponent p̂ ± SE | spectral index α | ℓ@10% | ℓ@5% | ℓ@1% | coeffs @1% |
+|---|---|---:|---:|---:|---:|---:|
+| **Gravity** (EGM2008 geoid, ref 360) | **−0.861** ± 0.033 | 2.84 | 12.1 | 37.5 | **191.2** | ~37 249 |
+| **Magnetic** (IGRF-13 B_r, ref 13) | **−2.924** ± 0.724 | 7.51 | 2.5 | 3.4 | **5.9** | 49 |
+| *Crustal* (NGDC-720 B_r, ref 133, secondary) | *−0.248* ± 0.037 | −0.46 | 129.5 | 131.2 | 132.6 | ~17 956 |
 
 **Decay behaviour:** magnetic main field steep → gravity intermediate → crustal
 nearly flat. **Gravity needs ~hundreds of degrees / ~10⁴ coefficients for 1%;

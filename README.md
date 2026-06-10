@@ -36,10 +36,12 @@ We measure the **relative L²(S²) reconstruction error**
 where `f` is a real scalar field on the sphere expanded to a reference degree
 `l_ref`, `S_{l_max} f` is the same field truncated at degree `l_max`, and `||·||`
 is the **area-weighted L² norm on the sphere** (proper spherical quadrature, not
-a naive grid RMS). The primary analysis is a log–log OLS regression of `eps` vs
-`l_max` with bootstrapped 95 % confidence intervals over random grid-cell
-subsets, yielding (i) an empirical **decay exponent** and (ii) the `l_max` at
-which `eps` falls below 10 %, 5 % and 1 %.
+a naive grid RMS). `eps(l_max)` is the exact Parseval ratio (deterministic — no
+resampling). The primary analysis is a log–log OLS regression of `eps` vs
+`l_max`, with a **delete-one-degree jackknife** standard error on the slope,
+yielding (i) an empirical **decay exponent** and (ii) the `l_max` at which `eps`
+falls below 10 %, 5 % and 1 %. A weighted fit of the degree-variance spectrum
+gives the spectral index α as an independent companion.
 
 This is a *descriptive characterisation* of two real signals. We make **no**
 claim of a new approximation theorem, **no** claim that spherical harmonics are
@@ -49,11 +51,15 @@ claim of a new approximation theorem, **no** claim that spherical harmonics are
 
 ## 2. Headline results
 
-| Field | Analysed scalar field | `l_ref` | Decay exponent p̂ (95 % CI) | l@10 % | l@5 % | l@1 % |
-|---|---|---:|---|---:|---:|---:|
-| **Gravity** (EGM2008) | geoid undulation `N` (m) | 360 | **−0.861** (−0.864, −0.857) | 12.1 | 37.6 | 191.4 |
-| **Magnetic** (IGRF-13) | radial field `B_r` (nT) | 13 | **−2.924** (−2.932, −2.916) | 2.6 | 3.5 | 5.9 |
-| *Magnetic crustal* (NGDC-720, secondary) | crustal `B_r` (nT) | 133 | *−0.248* (−0.266, −0.230) | 129.6 | 131.3 | 132.7 |
+Decay exponent = directly-measured log–log slope of `eps` ± delete-one-degree jackknife SE; α = weighted spectral-index companion.
+
+| Field | Analysed scalar field | `l_ref` | Decay exponent p̂ ± SE | spectral index α | l@10 % | l@5 % | l@1 % |
+|---|---|---:|---|---:|---:|---:|---:|
+| **Gravity** (EGM2008) | geoid undulation `N` (m) | 360 | **−0.861** ± 0.033 | 2.84 | 12.1 | 37.5 | 191.2 |
+| **Magnetic** (IGRF-13) | radial field `B_r` (nT) | 13 | **−2.924** ± 0.724 | 7.51 | 2.5 | 3.4 | 5.9 |
+| *Magnetic crustal* (NGDC-720, secondary) | crustal `B_r` (nT) | 133 | *−0.248* ± 0.037 | −0.46 | 129.5 | 131.2 | 132.6 |
+
+The magnetic SE is large because the slope is fitted over only 13 degrees; excluding the degree-1 dipole steepens it to ≈ −3.65, so the main-field exponent is a dipole-dominated summary statistic. The asymptotic relation p = (1−α)/2 reproduces the geoid slope but is only an effective index for the magnetic field and does not apply to the near-white crustal spectrum (α < 1).
 
 **Take-away.** The IGRF-13 main field decays far more steeply than the geoid
 (p̂ ≈ −2.9 vs −0.9): it is dipole-dominated and intrinsically band-limited to
@@ -73,7 +79,7 @@ All numbers are regenerated into `results/` on every run; see
 ```
 spherical_harmonics/
 ├── config.py          # all tunable parameters (degrees, grids, seed, palette)
-├── shtrunc.py         # core analysis library (synthesis, L² error, bootstrap, fit)
+├── shtrunc.py         # core analysis library (synthesis, L² error, jackknife + spectrum fit)
 ├── figures.py         # the five figures + caption text
 ├── make_figures.py    # SINGLE ENTRY POINT: runs everything end-to-end
 ├── requirements.txt   # pinned versions
@@ -178,7 +184,7 @@ the 360° meridian is **not duplicated** (which would double-count). A naive
 unweighted grid RMS would over-weight the poles and is *wrong* on a sphere; we
 do not use it. The gravity analysis grid has bandwidth 360 (exact for the
 degree-360 field); the magnetic grid is oversampled to bandwidth 90 (still exact
-for the degree-13 field, giving more cells for the bootstrap).
+for the degree-13 field).
 
 ### 6.3 Reference field and truncation
 
@@ -186,14 +192,17 @@ The reference ("ground truth") is the full field expanded to `l_ref`
 (360 gravity, 13 magnetic). `eps(l_max)` measures the truncation `S_{l_max} f`
 against this reference on the **same grid**. By construction `eps(l_ref) = 0`.
 
-### 6.4 Bootstrap (fixed seed)
+### 6.4 Uncertainty (deterministic; no resampling)
 
-For each field we draw `N_BOOTSTRAP = 1000` random subsets of grid cells (30 %
-of cells, sampled without replacement) and recompute the **area-weighted**
-relative error on each subset. From the 1000 curves we take the 2.5/97.5
-percentiles for: (a) the CI band on `eps(l_max)`, (b) the CI on the fitted decay
-exponent, and (c) the CI on each threshold degree. The RNG seed
-(`RANDOM_SEED = 20240606`) is fixed and printed.
+`eps(l_max)` is the exact area-weighted Parseval ratio, so it carries no
+sampling uncertainty and the analysis is fully deterministic. The earlier
+30 %-grid-cell "bootstrap" was **removed** — subsampling a deterministic field
+does not produce a confidence interval. The uncertainty on the decay slope is a
+**delete-one-degree jackknife** standard error. Independently, the
+degree-variance spectrum is fitted to `σ_l² ∝ l^{-α}` by weighted least squares
+(weights `(2l+1)/2`, the Kaula inverse variances of `ln σ_l²`), giving α with a
+misfit-scaled standard error and a reduced χ². The fixed integer
+`RANDOM_SEED = 20240606` is retained only for provenance (no step is stochastic).
 
 ### 6.5 Decay exponent and thresholds
 
@@ -203,8 +212,8 @@ exponent, and (c) the CI on each threshold degree. The RNG seed
   `[16, 110]`; see `config.py`). For a spectrum `σ_l² ∝ l^{-α}` the error decays
   as `eps ∝ l_max^{(1-α)/2}`, so this exponent is a compact, physically
   interpretable descriptor.
-* **Thresholds:** `eps(l_max)` is interpolated (linear in `log10 eps` vs
-  `l_max`) to find where it crosses 10 %, 5 % and 1 %.
+* **Thresholds:** `eps(l_max)` is interpolated **log–log** (linear in
+  `log10 eps` vs `log10 l_max`) to find where it crosses 10 %, 5 % and 1 %.
 
 ### 6.6 Power spectra (Figure 3)
 
@@ -226,8 +235,9 @@ Field-appropriate definitions, stated on the figure:
 * **fig1_gravity_reconstructions** — EGM2008 geoid reconstructed at
   `l_max ∈ {10, 30, 90, 360}`, 2×2, shared diverging colour scale (centred at
   zero), coastlines.
-* **fig2_error_curves** — `eps(l_max)` for gravity vs magnetic on log–log axes,
-  bootstrap 95 % CI bands, log–log fit lines, and 10/5/1 % threshold markers.
+* **fig2_error_curves** — `eps(l_max)` for gravity vs magnetic on log–log axes
+  (the error is exact, so no CI band; the legend gives the slope ± jackknife SE),
+  log–log fit lines, and 10/5/1 % threshold markers.
   The crustal curve is shown clearly separated as a secondary dashed line.
 * **fig3_power_spectra** — degree-variance spectra: geoid (m², log–log) and the
   IGRF-13 Lowes–Mauersberger spectrum (nT²).
@@ -248,12 +258,13 @@ crustal green; diverging `RdBu_r` centred at zero for all anomaly/residual maps.
 
 ## 8. Results files (in `results/`)
 
-* **thresholds.csv** — `l_max` (with 95 % CI), coefficient count and compression
-  ratio at 10/5/1 % error, per field.
-* **epsilon_curves.csv** — the full `eps(l_max)` curves: grid-based, Parseval,
-  and bootstrap CI bounds, plus coefficient counts.
-* **fit.json** — decay exponents and CIs, R², fit ranges, software versions,
-  provenance, and the verification diagnostics, per field.
+* **thresholds.csv** — `l_max` (exact crossing), coefficient count and
+  compression ratio at 10/5/1 % error, per field.
+* **epsilon_curves.csv** — the full `eps(l_max)` curves: grid-based and Parseval
+  values, plus coefficient counts.
+* **fit.json** — decay exponents with jackknife SE, the spectral index α (with
+  SE and reduced χ²), R², fit ranges, software versions, provenance, and the
+  verification diagnostics, per field.
 * **summary.txt** — the seed, data versions, and all key numbers in one place.
 
 ---
