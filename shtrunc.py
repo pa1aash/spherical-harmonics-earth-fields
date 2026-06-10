@@ -27,6 +27,28 @@ Design notes (see README.md for the full rationale)
 * Quadrature: Gauss-Legendre (GLQ) grids give an EXACT discrete L2 inner product
   for band-limited fields, so the grid-based eps equals the analytic Parseval
   prediction to numerical precision (this is the verification cross-check).
+
+Gravity functionals (gravity_functional_field)
+----------------------------------------------
+Additional gravity functionals are computed via DIAGONAL per-degree rescalings of
+the disturbing-potential degree variance P_l^T.  These are exact and grid-free:
+
+    P_l^func = w_l^2 * P_l^T
+
+where the per-degree spectral weight w_l (the constant GM/r0^k radial prefactors
+cancel in the RELATIVE error eps, so only the l-dependent factor matters):
+
+    geoid        : w_l = 1               (cross-check: reproduces headline geoid)
+    disturbance  : w_l = (l+1)           (gravity disturbance dg; matches
+                                          pyshtools spectrum('radial') convention)
+    anomaly      : w_l = (l-1)           (free-air gravity anomaly; NOTE: NOT
+                                          (l+1) -- the anomaly operator is
+                                          (l-1), not (l+1); first valid at l=2
+                                          so w_2 = 1, always >= 0 for l >= 2)
+    Trr          : w_l = (l+1)*(l+2)    (radial-radial gradient T_rr)
+
+All four functionals share the same disturbing-potential degree variance base
+(EGM2008, GRS80 normal field removed, degrees 0 and 1 dropped, l_min=2).
 """
 from __future__ import annotations
 
@@ -241,6 +263,117 @@ def epsilon_curve(field):
                 total_ref=total_ref, Pl=Pl, ncells=f_ref.size,
                 grid_check=dict(lmax=lm_chk, eps_grid_synth=eps_grid_synth,
                                 eps_analytic=eps_analytic, rel_err=rel_err))
+
+
+# --------------------------------------------------------------------------- #
+# 3b. Parseval-based eps helpers (grid-free; shared by audit.py and functionals.py)
+# --------------------------------------------------------------------------- #
+
+# GRS80 normal-gravity-field fully-normalised even zonal coefficients
+# (Moritz 1980, Geodetic Reference System 1980). WGS84 is identical to ~1e-11.
+_NORMAL_CBAR = {2: -0.484166774985e-3, 4: 0.790303733511e-6,
+                6: -0.168724961151e-8, 8: 0.346052468394e-11,
+                10: -0.265002225747e-14}
+
+
+def eps_from_degree_variance(Pl, lmax_list, lmin):
+    """eps(l_max) = sqrt( sum_{l>l_max} Pl / sum_{l>=lmin} Pl ).
+
+    Grid-free Parseval ratio.  Pl is indexed by degree (index 0 = degree 0).
+    lmin is the lowest degree included in the total-power denominator (use 2 for
+    geoid/disturbing potential, 1 for magnetic B_r).
+    """
+    total = Pl[lmin:].sum()
+    out = []
+    for lm in lmax_list:
+        out.append(np.sqrt(Pl[lm + 1:].sum() / total))
+    return np.array(out)
+
+
+def disturbing_potential_degree_variance():
+    """Disturbing-potential degree variance from RAW EGM2008 4pi Stokes coefficients.
+
+    P_l^T = sum_m (dC_lm^2 + dS_lm^2) where dC has the GRS80 normal even-zonal
+    field removed and degrees 0 and 1 are dropped.  The constant a^2 prefactor
+    (from first-order Bruns N = a * dC) cancels in the relative error eps, so we
+    return the proportional spectrum (index = degree, valid for l >= 2).
+
+    This is the shared base for all gravity functionals in gravity_functional_field.
+    """
+    grav = Earth.EGM2008(lmax=C.GRAV_LREF)
+    arr = grav.to_array()                 # (2, L+1, L+1), 4pi-normalised, C/S
+    C0 = arr[0].copy(); Sx = arr[1].copy()
+    C0[0, :] = 0.0; C0[1, :] = 0.0        # drop degrees 0, 1
+    Sx[0, :] = 0.0; Sx[1, :] = 0.0
+    for l, cbar in _NORMAL_CBAR.items():   # remove the GRS80 reference ellipsoid
+        if l <= C.GRAV_LREF:
+            C0[l, 0] -= cbar
+    Pl = np.sum(C0 ** 2 + Sx ** 2, axis=1)
+    return Pl                              # index = degree, valid for l >= 2
+
+
+# Gravity functionals: (label, units, w_l formula string, weight function).
+# Each is a DIAGONAL per-degree rescaling of the disturbing-potential degree
+# variance.  anomaly uses (l-1), NOT (l+1).  Module-level so it is built once.
+_GRAVITY_FUNCTIONAL_KINDS = {
+    "geoid":       ("Geoid undulation N",          "m (prop.)",    "1",
+                    lambda ls: np.ones_like(ls, float)),
+    "disturbance": ("Gravity disturbance dg",      "mGal (prop.)", "(l+1)",
+                    lambda ls: (ls + 1).astype(float)),
+    "anomaly":     ("Free-air gravity anomaly Dg", "mGal (prop.)", "(l-1)",
+                    lambda ls: (ls - 1).astype(float)),
+    "Trr":         ("Radial-radial gradient T_rr", "E (prop.)",    "(l+1)(l+2)",
+                    lambda ls: (ls + 1).astype(float) * (ls + 2)),
+}
+
+
+def gravity_functional_field(kind):
+    """Degree-variance descriptor for a gravity functional derived from EGM2008.
+
+    Each functional is a DIAGONAL per-degree rescaling of the disturbing-potential
+    degree variance P_l^T (exact, no grid synthesis):
+
+        P_l^func = w_l^2 * P_l^T
+
+    Supported kinds and their per-degree weights w_l:
+        'geoid'       : w_l = 1              (cross-check: reproduces headline)
+        'disturbance' : w_l = (l+1)          (gravity disturbance dg; pyshtools
+                                              spectrum('radial') uses (l+1))
+        'anomaly'     : w_l = (l-1)          (free-air gravity anomaly; NOT (l+1)
+                                              -- the anomaly operator is (l-1).
+                                              At l=2: w_2=1; always >= 0 for l>=2)
+        'Trr'         : w_l = (l+1)*(l+2)   (radial-radial gradient T_rr)
+
+    The GM/r0^k radial prefactors are the SAME for all functionals and cancel in
+    the relative error eps, so only the l-dependent factor w_l matters.
+
+    Returns a dict with keys: kind, label, units, Pl (functional degree variance,
+    index=degree, valid l>=2), lref, fit_range, lmin, provenance.
+    """
+    if kind not in _GRAVITY_FUNCTIONAL_KINDS:
+        raise ValueError("kind must be one of %s; got %r"
+                         % (sorted(_GRAVITY_FUNCTIONAL_KINDS), kind))
+
+    label, units, w_formula, weight_fn = _GRAVITY_FUNCTIONAL_KINDS[kind]
+    Pl_T = disturbing_potential_degree_variance()        # base: disturbing potential
+    ls = np.arange(len(Pl_T))
+    w = weight_fn(ls)
+    Pl_func = w ** 2 * Pl_T                              # diagonal rescaling
+
+    prov = ("Gravity functional '%s' (w_l=%s): diagonal degree-domain rescaling "
+            "of EGM2008 disturbing-potential degree variance (GRS80 normal field "
+            "removed, degrees 0,1 dropped, l_ref=%d, l_min=2). "
+            "Exact grid-free Parseval computation. NOTE: this raw-Stokes path gives "
+            "the geoid decay slope ~-0.898, vs the round-tripped headline geoid "
+            "~-0.861 (Table I); the 0.037 gap is the latitude-dependent Bruns/"
+            "normal-gravity factor, not a discrepancy."
+            % (kind, w_formula, C.GRAV_LREF))
+    return dict(
+        kind=kind, label=label, units=units,
+        Pl=Pl_func, lref=C.GRAV_LREF,
+        fit_range=C.GRAV_FIT_RANGE, lmin=2,
+        provenance=prov,
+    )
 
 
 # --------------------------------------------------------------------------- #

@@ -28,19 +28,15 @@ THRESH = C.THRESHOLDS
 
 # GRS80 normal-gravity-field fully-normalised even zonal coefficients
 # (Moritz 1980, Geodetic Reference System 1980). WGS84 is identical to ~1e-11.
-NORMAL_CBAR = {2: -0.484166774985e-3, 4: 0.790303733511e-6,
-               6: -0.168724961151e-8, 8: 0.346052468394e-11,
-               10: -0.265002225747e-14}
+# Single source of truth is shtrunc._NORMAL_CBAR; alias it so the two paths
+# (audit raw_geoid_degree_variance and shtrunc disturbing_potential_degree_variance)
+# can never silently diverge.
+NORMAL_CBAR = S._NORMAL_CBAR
 
 
 # --------------------------------------------------------------------------- #
-def eps_from_degree_variance(Pl, lmax_list, lmin):
-    """eps(l_max) = sqrt( sum_{l>l_max} Pl / sum_{l>=lmin} Pl )."""
-    total = Pl[lmin:].sum()
-    out = []
-    for lm in lmax_list:
-        out.append(np.sqrt(Pl[lm + 1:].sum() / total))
-    return np.array(out)
+# eps_from_degree_variance is the single-source-of-truth in shtrunc; import it.
+eps_from_degree_variance = S.eps_from_degree_variance
 
 
 def thresholds_from(lmax_list, eps):
