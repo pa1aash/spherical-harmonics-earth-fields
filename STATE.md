@@ -1,8 +1,79 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 3a (Experiments / Novelty Core — tasks 3.1–3.7)  
-**Gate A:** PASS · **Gate B:** PASS · **Phase 2 gate:** PASS · **Gate C:** PASS  
+**Phase done:** 3b (Novelty Core complete — tasks 3.1–3.11)  
+**Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS (literal; supporting) · **Gate D:** NULL (global accounting)  
+**Venue decision:** **Computers & Geosciences (C&G-only)** — not pursuing J. Geodesy  
 **Last updated:** 2026-06-11
+
+---
+
+## Phase 3b result (Headline tasks 3.8–3.11) — Gate D NULL; venue = C&G-only
+
+All deterministic, code-reviewed, committed per task; **139 pytest pass**.
+
+### 🚦 GATE D: NULL under the paper's global-compression accounting
+
+SH-vs-wavelet showdown, planar first cut (mid-latitude ~32° patch, matched
+patch-$\varepsilon$, 16-bit quantizer, sparse-index overhead charged to wavelets
+only). Every number independently re-verified by code review (correct spherical
+solid-angle fraction $f=0.0184$; thresholding/bisection/quantizer all correct).
+The result is **accounting-dependent**:
+
+| Field | ε | bits_wavelet | SH amortized (×, f=0.0184) | SH raw global (×) |
+|---|---|---|---|---|
+| Geoid | 5% | 19,950 | 14,101 → **SH 1.42×** | 767,376 → wavelet 38× |
+| Geoid | 1% | 65,400 | 33,788 → **SH 1.94×** | 1,838,736 → wavelet 28× |
+| Magnetic B_r | 5% | 8,310 | 1.2 → **SH ~7000×** | 64 → SH |
+| Magnetic B_r | 1% | 11,790 | 10.6 → **SH ~1100×** | 576 → SH |
+
+- **Amortized** (one global SH model shared across the sphere = the paper's
+  global-compression framing): **SH wins BOTH fields** → **no bifurcation**.
+- **Raw global** (SH ships the whole globe to serve one patch = a *regional* use
+  case): geoid wavelet beats SH-global ~28–38× → bifurcation appears only here.
+
+**DECISION: Gate D = NULL under the global accounting the paper uses.** The apparent
+bifurcation is a **global-vs-local accounting-framing artifact** (a global basis vs
+a patch-local basis), **NOT a planar-approximation artifact** — so spherical/HEALPix
+escalation cannot change it and was **not authorized**. This is precisely the
+**Slepian global-vs-local trade-off** (regional/localized signals favour localized
+bases; a global signal favours SH ≈ truncation), which is **out of scope** for this
+global-field compression paper. Report it honestly as such (Phase 5.11 positioning).
+
+### VENUE: Computers & Geosciences (C&G-only) — decided
+
+Not pursuing J. Geodesy: **Gate C is supporting-only** (information ceiling, not a
+compression bound) and **Gate D is null** under global accounting. The headline rests
+on three robust, venue-agnostic pillars:
+1. **Rate-distortion / codec bit-efficiency gap** (3.5/3.6): SH is coefficient-optimal
+   (η_coeff≈1, confirmed by the 3.8 best-N-term null ~0.3pp) but **bit-wasteful** —
+   naive float32 truncation spends **5–13× the RD floor** (eps-dependent); a real codec
+   lands **1.1–1.6× above the floor**.
+2. The **reproducible, tested** open framework.
+3. The **cross-field / planetary (Earth–Moon–Mars) / temporal (1900–2025) / functional**
+   comparison.
+
+### Task results
+- **3.8** best-N-term (`anisotropy.csv`): geoid gap ~0.3pp at 1% (degree 0.99% vs
+  best-N-term 0.68% at 37,249 coeffs) → NULL, SH ≈ best-N-term globally (η_coeff≈1).
+  Table I footnote added (replaces the old optimality disclaimer).
+- **3.9** resolution table (`resolution.csv`) + "200 m" fix: degree 2190 = ~9.1 km SH
+  half-wavelength (the ~200 m is Hirt 2013's auxiliary topographic-grid spacing, not the
+  harmonic resolution); new appendix Table `tab:resolution`.
+- **3.10** Gate D wavelet (`wavelet_comparison.json`): see Gate D above.
+- **3.11** Table II (`tab:extended`): planetary + functionals + temporal + analytic
+  $(1-\hat\alpha)/2$ column.
+
+### Phase 3b commits
+8427c6c (3.8), 7301a64 (3.9 + 3.8 footnote), 705947f (3.11), 54d5b98 (3.10).
+
+### Phase 4/5 notes
+- **pywavelets** was added to the analysis env for 3.10 — **PIN it in requirements.txt
+  at Phase 4** (installed: pywavelets 1.x, imports under numpy 2.4.6).
+- Wavelet showdown writing (Phase 5.11): frame as the global-vs-local accounting
+  artifact tied to the **out-of-scope Slepian literature**; state the planar
+  approximation as a limitation.
+- (Carry-over: ROADMAP App. A C3 `eta_bits` typo = B_real/B_WF, code is correct;
+  functionals geoid −0.898 raw-Stokes vs Table I −0.861 round-tripped = Bruns/γ.)
 
 ---
 
@@ -12,17 +83,22 @@ Components 1, 2, 3, 5 plus the planetary / functional / temporal base. All
 deterministic, all code-reviewed (voltagent-qa-sec:code-reviewer) and committed
 per task; **117 pytest pass**.
 
-### 🚦 GATE C: PASS — effective bandlimit lands meaningfully below nominal lmax
+### 🚦 GATE C: PASS (literal) — but a SUPPORTING result, NOT a headline
 
 Gravity (EGM2008) signal-vs-noise degree-variance crossover, from the model's OWN
 calibrated commission errors: **l_useful = 1787** (per-degree S_ℓ<N_ℓ) / **1573**
 (cumulative tail) vs **l_nominal = 2190** — ~18–28% of the band is noise-dominated.
 Independently reproduced; signal/error cross-check 4.6e-16. SNR(360)=61.5, <10 at
 ℓ=879, <2 at ℓ=1456. Magnetic: **signal-dominated across its whole 13-degree band**
-(l_useful = l_nominal = 13) — the contrast. **⇒ bandlimit is headline-capable,
-J. Geodesy in play.** Honest scope: 1787 sits FAR above the compression range
-(geoid hits 1% at degree 191, SNR≈190), so it characterizes EGM2008's information
-ceiling / effective resolution, NOT practical truncation savings.
+(l_useful = l_nominal = 13) — the contrast.
+
+**Corrected framing (do not overstate): Gate C passes only LITERALLY (1787 < 2190).
+The 1787 bandlimit does NOT bind the compression range the paper trades on — the
+geoid hits 1% at degree 191 (SNR≈190 there), so truncation at the reported levels
+stores pure signal. The bandlimit is a SUPPORTING information-ceiling / effective-
+resolution result about EGM2008, NOT a compression headline.** The J. Geodesy
+decision rests on **Gate D (3.10, SH-vs-wavelet) + the rate-distortion/codec gap
+(3.5/3.6)** — not the bandlimit.
 
 ### Task results (one row per committed task)
 
@@ -220,18 +296,18 @@ from the public record.
 
 ---
 
-## NEXT: Session 5 (Phase 3 headline / remainder)
+## NEXT: Session 6 (Phase 4 — reproducibility / code hardening)
 
-Phase 3a (3.1–3.7) is complete and **Gate C PASS**. Remaining Phase 3 tasks:
-- **3.8** anisotropy / best-N-term gap (expect a NULL result — gap <0.3% at 1% for
-  the geoid; confirms SH ≈ best-N-term globally, supports η_coeff=1.0). Table I footnote.
-- **3.9** resolution table (degree ↔ half-wavelength ↔ coeffs) + fix the "200 m" error
-  (ℓ=2190 → 9.1 km, NOT 200 m).
-- **3.10** SH-vs-wavelet showdown — **Gate D** (does the geoid-vs-magnetic bifurcation
-  appear? Yes → J. Geodesy headline; No → negative result, stay C&G).
-- **3.11** Table II skeleton (planetary/temporal/functionals + analytic (1−α̂)/2 column);
-  fill from 3.1–3.3 + this session's CSVs.
+**Phase 3 (Novelty Core) is COMPLETE: 3.1–3.11 done, Gates C/D resolved, venue =
+C&G-only.** Next is ROADMAP **Phase 4** (reproducibility = part of the C&G
+contribution): `pyproject.toml` (4.2), argparse CLIs (4.3), npz cache +
+`figures.py --from-cache` (4.4), the GLQ-weight assert (4.5), the `Makefile`
+test/audit/pdf targets (4.6), per-field `rng.spawn()` (4.8), the import-only
+docstring (4.9), and `data/README.md` provenance (4.10) — and **pin pywavelets in
+requirements.txt** (added this session for 3.10).
 
-Gate C is positive, so the bandlimit + RD/codec story (Components 1–3) plus the
-cross-planetary and radius results give a strong C&G submission with J. Geodesy
-upside; Gate D (3.10) decides whether the wavelet bifurcation adds a second headline.
+Then Phase 5 (writing, C&G framing): lead with the **rate-distortion / codec
+bit-efficiency gap**; fold in the verified Theoretical Framework (5.2); add the
+Slepian positioning paragraph framing the wavelet showdown as the out-of-scope
+global-vs-local accounting artifact (5.11); delete the old optimality disclaimers
+(5.1, now replaced by the Table I best-N-term footnote).
