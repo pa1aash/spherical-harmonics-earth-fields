@@ -259,6 +259,56 @@ def truncate(s, lmax):
     return out
 
 
+def truncate_best_N(s, N):
+    """Best N-term approximation: a copy of s keeping only the N largest-magnitude
+    coefficients (oracle threshold across ALL degrees/orders), the rest zeroed.
+
+    In an orthonormal basis the best N-term L2 approximation is exactly "keep the N
+    largest |coefficients|" (the diagonal Eckart-Young case).  Unlike degree
+    truncation it can keep a high-degree coefficient while dropping a weaker
+    low-degree one -- so the gap to degree truncation measures any anisotropy gain.
+    The number of NONZERO coefficients saturates at (lmax+1)^2: the SHCoeffs array's
+    upper-triangle (m>l) slots carry zero power and are never selected, so passing
+    N beyond (lmax+1)^2 simply returns the full field.
+    """
+    out = s.copy()
+    N = int(N)
+    p = (out.coeffs ** 2).ravel()
+    if N >= p.size:
+        return out
+    flat = out.coeffs.ravel().copy()
+    if N <= 0:
+        flat[:] = 0.0
+    else:
+        keep = np.argpartition(p, p.size - N)[p.size - N:]   # indices of N largest
+        mask = np.zeros(p.size, dtype=bool)
+        mask[keep] = True
+        flat[~mask] = 0.0
+    out.coeffs = flat.reshape(out.coeffs.shape)
+    return out
+
+
+def best_n_term_eps(s, N_list):
+    """Relative L2 error of the best N-term approximation for each N (exact, grid-
+    free).  By Parseval, keeping the N largest coefficient POWERS,
+        eps(N) = sqrt( (sum of discarded c^2) / (sum of all c^2) ).
+    """
+    p = np.sort((s.coeffs ** 2).ravel())[::-1]      # power, descending
+    total = p.sum()
+    csum = np.cumsum(p)
+    out = []
+    for N in N_list:
+        N = int(N)
+        if N < 1:
+            kept = 0.0
+        elif N >= len(csum):
+            kept = total
+        else:
+            kept = csum[N - 1]
+        out.append(np.sqrt(max(total - kept, 0.0) / total))
+    return np.array(out)
+
+
 # --------------------------------------------------------------------------- #
 # 3.  epsilon(l_max): grid-based (primary) and Parseval (cross-check)
 # --------------------------------------------------------------------------- #
