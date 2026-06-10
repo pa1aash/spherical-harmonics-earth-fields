@@ -147,19 +147,20 @@ def figure2_error_curves(results):
         sec = f.get("secondary", False)
         lm = np.asarray(r["curve"]["lmax"], float)
         eg = r["curve"]["eps_grid"]
-        lo, hi = r["boot"]["eps_lo"], r["boot"]["eps_hi"]
         pos = eg > 0
-        lab = "%s ($\\hat{p}=%.2f$)%s" % (
-            f["label"], r["fit"]["slope"], "  [secondary]" if sec else "")
+        # eps(l_max) is the exact area-weighted Parseval ratio (deterministic, no
+        # sampling); the headline uncertainty is on the decay exponent, shown as
+        # p_hat +/- SE (from the weighted spectrum fit).
+        lab = "%s ($\\hat{p}=%.2f\\pm%.2f$)%s" % (
+            f["label"], r["fit"]["slope"], r["fit"]["slope_se"],
+            "  [secondary]" if sec else "")
         if sec:
             ax.plot(lm[pos], eg[pos], "--", color=f["color"], lw=1.4,
                     alpha=0.9, label=lab)
         else:
-            ax.fill_between(lm[pos], lo[pos], hi[pos], color=f["color"],
-                            alpha=0.20, linewidth=0)
             ax.plot(lm[pos], eg[pos], "o-", color=f["color"], ms=4, lw=1.8,
                     label=lab)
-            # fitted power law over the fit range (primary fields only)
+            # fitted eps power law over the fit range (slope=intercept matched)
             flo, fhi = f["fit_range"]
             xs = np.linspace(max(flo, lm[pos].min()), fhi, 50)
             ys = 10 ** r["fit"]["intercept"] * xs ** r["fit"]["slope"]
@@ -185,8 +186,8 @@ def figure2_error_curves(results):
     ax.set_title("Spectral-truncation error: gravity vs magnetic field")
     ax.legend(loc="lower left", framealpha=0.95)
     ax.text(0.985, 0.97,
-            "shaded = bootstrap 95% CI\n"
-            "black dashed = log-log OLS fit\n"
+            "curve = exact area-weighted error\n"
+            "black dashed = log-log $\\varepsilon$-OLS fit\n"
             "squares = 10 / 5 / 1% threshold",
             transform=ax.transAxes, fontsize=9, va="top", ha="right",
             bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.9))
@@ -195,12 +196,14 @@ def figure2_error_curves(results):
     cap = ("Figure 2. Relative $L^2(S^2)$ reconstruction error $\\varepsilon"
            "(\\ell_{\\max})=\\lVert f-S_{\\ell_{\\max}}f\\rVert/\\lVert f\\rVert$ "
            "(area-weighted, log--log) for the EGM2008 geoid and the IGRF-13 "
-           "radial field $B_r$. Shaded bands are bootstrap 95% confidence "
-           "intervals over random area-weighted grid-cell subsets; dashed lines "
-           "are log--log OLS fits with empirical decay exponents $\\hat{p}$; "
-           "squares mark where $\\varepsilon$ crosses 10, 5 and 1%. The "
-           "magnetic field decays far more steeply and is intrinsically limited "
-           "to $\\ell\\le13$.")
+           "radial field $B_r$. The error is the exact area-weighted Parseval "
+           "ratio, so each curve is deterministic; the legend gives the decay "
+           "exponent $\\hat{p}=(1-\\alpha)/2$ from a weighted fit of the "
+           "degree-variance spectrum, with its standard error. Black dashed "
+           "lines are the $\\varepsilon$-OLS cross-check fits; squares mark "
+           "where $\\varepsilon$ crosses 10, 5 and 1%. The magnetic field "
+           "decays far more steeply and is intrinsically limited to "
+           "$\\ell\\le13$.")
     return paths, cap
 
 

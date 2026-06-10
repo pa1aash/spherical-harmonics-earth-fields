@@ -10,10 +10,13 @@ from __future__ import annotations
 # --------------------------------------------------------------------------- #
 # Reproducibility
 # --------------------------------------------------------------------------- #
-RANDOM_SEED = 20240606          # fixed seed for every stochastic step (printed)
-N_BOOTSTRAP = 1000              # bootstrap resamples for 95% CIs
-BOOTSTRAP_SUBSET_FRACTION = 0.30  # fraction of grid cells drawn per resample
-CI_LOW, CI_HIGH = 2.5, 97.5     # percentiles for the 95% confidence interval
+# The analysis is fully DETERMINISTIC.  eps(l_max) is the exact area-weighted
+# Parseval ratio (no sampling), and the decay-exponent uncertainty is quantified
+# analytically (weighted-least-squares spectrum fit) and by a delete-one-degree
+# jackknife -- there is no random resampling step.  The earlier 30%-cell
+# "bootstrap" was removed in Phase 1: subsampling a deterministic field does not
+# produce a confidence interval.
+RANDOM_SEED = 20240606          # retained for provenance only; no stochastic step remains
 
 # --------------------------------------------------------------------------- #
 # Reference (truncation degree) and grid resolutions
