@@ -1,14 +1,14 @@
 #!/usr/bin/env python
 """
 audit.py -- INDEPENDENT re-derivation of the key quantities, from RAW spherical-
-harmonic coefficients, NOT trusting the intern's saved outputs or round-tripped
+harmonic coefficients, NOT trusting the saved pipeline outputs or round-tripped
 scalar fields.
 
 Three independent estimators of eps(l_max) are compared:
   (R) RAW-COEFFICIENT PARSEVAL: degree variance built directly from the raw
       Gauss/Stokes coefficients with explicit normalisation bookkeeping; eps is
       tail-power / total-power. No grid, no round-trip.
-  (G) GLQ exact quadrature on the intern's analysed field s (the intern method).
+  (G) GLQ exact quadrature on the analysed field s (the primary GLQ method).
   (S) Regular lat/lon grid with EXPLICIT sin(theta) area weights (textbook area
       element), an independent quadrature. Also computes the WRONG unweighted RMS
       to demonstrate the area-weighting bug explicitly.
