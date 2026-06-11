@@ -1,19 +1,19 @@
 % =====================================================================
-%  Computers & Geosciences submission -- spherical-harmonic truncation
-%  of Earth's gravity and magnetic fields.
-%  Single-column Elsevier CAS format, double-spaced for review.
-%
-%  COMPILE with pdfLaTeX + BibTeX:
-%      pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
-%  Requires cas-sc.cls, cas-common.sty, cas-model2-names.bst (local copies
-%  included; also installed in ~/Library/texmf/tex/latex/cas-sc/).
+%  Preprint: venue-neutral format (11pt, single-spaced).
+%  For C&G submission use main_casc.tex (cas-sc.cls format).
+%  Compile: pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
 % =====================================================================
-\documentclass[a4paper,review]{cas-sc}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
 \usepackage[authoryear,round]{natbib}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage{url}
-\usepackage{lineno}
 \graphicspath{{figures/}}
 
 \newcommand{\lmax}{\ell_{\max}}
@@ -27,42 +27,18 @@
 % and copied to this directory.  Rerun make_figures.py + recompile to update.
 \input{numbers}
 
+\title{Spectral Truncation of Earth's Gravity and Magnetic Fields:\\
+  How Reconstruction Error Trades Against Spherical-Harmonic Degree}
+\author{Palaash Gang\\[4pt]
+  Indus International School, Pune\\
+  ORCID: \texttt{[..]}\\
+  \texttt{palaashgang@gmail.com}}
+\date{June 2026}
+
 % ---- Front matter ----
 
 \begin{document}
-\let\WriteBookmarks\relax
-\def\floatpagepagefraction{1}
-\def\textpagefraction{.001}
-
-\linenumbers
-
-\shorttitle{Spectral Truncation of Earth's Fields}
-\shortauthors{P.~Gang}
-
-\title[mode=title]{Spectral Truncation of Earth's Gravity and Magnetic Fields:
-How Reconstruction Error Trades Against Spherical-Harmonic Degree}
-
-\author[1]{Palaash Gang}
-\cormark[1]
-\ead{palaashgang@gmail.com}
-\credit{Conceptualization, Methodology, Software, Formal Analysis,
-  Investigation, Writing -- Original Draft, Writing -- Review \& Editing,
-  Visualization}
-
-\affiliation[1]{organization={Independent researcher},
-  city={Pune},
-  country={India}}
-
-\cortext[1]{Corresponding author}
-
-% Research highlights (<=85 chars each)
-\begin{highlights}
-\item Area-exact framework compares gravity and magnetic compressibility on one metric.
-\item Effective bandlimit finds the degree beyond which models store only noise.
-\item SH truncation is coefficient-optimal but bit-inefficient vs the rate-distortion bound.
-\item Compressibility tracks source depth across Earth, Moon and Mars.
-\item Fully reproducible open pipeline with automated verification and test suite.
-\end{highlights}
+\maketitle
 
 \begin{abstract}
 Spherical-harmonic truncation of a planetary potential field is lossy
@@ -99,13 +75,12 @@ geoids, temporal IGRF epochs, and derived gravity functionals. Data, code, and
 all figures reproduce from a single pipeline command.
 \end{abstract}
 
-% Keywords separated by \sep
-\begin{keywords}
-Spherical harmonics\sep spectral truncation\sep geoid\sep EGM2008\sep
-geomagnetic field\sep IGRF-13\sep degree variance\sep data compression
-\end{keywords}
+\medskip
+\noindent\textbf{Keywords:} Spherical harmonics; spectral truncation; geoid; EGM2008;
+geomagnetic field; IGRF-13; degree variance; data compression.
 
-\maketitle
+\medskip
+\noindent\textit{Competing interests: none declared.}
 
 % =====================================================================
 \section{Introduction}
@@ -606,9 +581,6 @@ additional derived functionals, to higher reference degrees, and to alternative
 basis choices, while retaining the same verified, area-weighted error metric.
 
 % =====================================================================
-\printcredits
-
-% =====================================================================
 \appendix
 \section{Spherical-harmonic resolution}
 \label{app:resolution}
@@ -659,11 +631,9 @@ The spherical-harmonic models analysed here are publicly available: EGM2008
 through the International Centre for Global Earth Models, and IGRF-13 and
 NGDC-720 through NOAA's National Centers for Environmental Information. The
 analysis code and all derived results are openly available at
-\url{https://github.com/palaashgang/spherical-harmonics-earth-fields}
-(version \texttt{v1.0}, archived at Zenodo:
-\url{https://doi.org/10.5281/zenodo.XXXXXXX} [PLACEHOLDER --- to be registered
-before submission]). A single pipeline command (\texttt{make all}) reproduces
-all figures and tables from model downloads.
+\url{https://github.com/pa1aash/spherical-harmonics-earth-fields}.
+A single pipeline command (\texttt{make all}) reproduces all figures and tables
+from model downloads.
 
 % =====================================================================
 \section*{Acknowledgments}
@@ -673,7 +643,7 @@ providers of the EGM2008, IGRF-13 and NGDC-720 models for public access to the
 data.
 
 % =====================================================================
-\bibliographystyle{cas-model2-names}
+\bibliographystyle{plainnat}
 \bibliography{references,references_phase2}
 
 \end{document}
