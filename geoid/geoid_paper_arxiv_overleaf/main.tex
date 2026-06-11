@@ -1,40 +1,20 @@
 % =====================================================================
-%  arXiv submission -- spherical-harmonic truncation of Earth's fields
-%  Two-column IEEEtran preprint.
+%  Computers & Geosciences submission -- spherical-harmonic truncation
+%  of Earth's gravity and magnetic fields.
+%  Single-column Elsevier CAS format, double-spaced for review.
 %
-%  COMPILE ON OVERLEAF (or any full TeX Live) with pdfLaTeX + BibTeX:
+%  COMPILE with pdfLaTeX + BibTeX:
 %      pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
-%  Requires IEEEtran.cls and IEEEtran.bst (bundled with Overleaf / TeX Live;
-%  package "IEEEtran").  NOTE: this file was prepared offline and could not be
-%  compiled in the IEEEtran class locally; the body, math, tables, figures and
-%  every \cite key were validated via an article-class proxy build (see the
-%  README).  All reported numbers come from the audited results (seed
-%  20240606) and were independently re-derived from the raw coefficients.
-%
-%  Conservative, compile-safe package set on purpose (no siunitx/cleveref):
-%  IEEEtran + amsmath + graphicx + booktabs + microtype + cite + hyperref.
-%
-%  NHSJS adaptation (next phase, NOT for arXiv):
-%    - fold the Conclusion into a Discussion "Closing Thought";
-%    - switch to single-column 12pt, anonymise (strip author block +
-%      Acknowledgments), and use the NHSJS superscript / double-parenthesis
-%      citation styles and reference format.
+%  Requires cas-sc.cls, cas-common.sty, cas-model2-names.bst (local copies
+%  included; also installed in ~/Library/texmf/tex/latex/cas-sc/).
 % =====================================================================
-\documentclass[journal]{IEEEtran}
+\documentclass[a4paper,review]{cas-sc}
 
-\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb}
-\interdisplaylinepenalty=2500          % IEEEtran-recommended (helps split eqns)
-\usepackage{graphicx}
-\graphicspath{{figures/}}
-\usepackage{booktabs}
-\usepackage{microtype}
+\usepackage[authoryear,round]{natbib}
 \usepackage{url}
-\usepackage{cite}                      % IEEE numeric citation compression [1]-[4]
-\usepackage[hidelinks]{hyperref}       % load last
-
-\emergencystretch=2em                  % absorb hard-to-break lines in narrow cols
+\usepackage{lineno}
+\graphicspath{{figures/}}
 
 \newcommand{\lmax}{\ell_{\max}}
 \newcommand{\lref}{\ell_{\mathrm{ref}}}
@@ -47,22 +27,43 @@
 % and copied to this directory.  Rerun make_figures.py + recompile to update.
 \input{numbers}
 
-\begin{document}
+% ---- Front matter ----
 
-\title{Spectral Truncation of Earth's Gravity and Magnetic Fields:
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\linenumbers
+
+\shorttitle{Spectral Truncation of Earth's Fields}
+\shortauthors{P.~Gang}
+
+\title[mode=title]{Spectral Truncation of Earth's Gravity and Magnetic Fields:
 How Reconstruction Error Trades Against Spherical-Harmonic Degree}
 
-\author{Palaash~Gang%
-\thanks{P.~Gang (e-mail: palaash.gang@indusschoolpune.com).
-Student. Manuscript prepared June 2026; this is a preprint.}}
+\author[1]{Palaash Gang}
+\cormark[1]
+\ead{palaashgang@gmail.com}
+\credit{Conceptualization, Methodology, Software, Formal Analysis,
+  Investigation, Writing -- Original Draft, Writing -- Review \& Editing,
+  Visualization}
 
-\markboth{Preprint --- Spectral Truncation of Earth's Gravity and Magnetic Fields}%
-{Gang: Spectral Truncation of Earth's Gravity and Magnetic Fields}
+\affiliation[1]{organization={Independent researcher},
+  city={Pune},
+  country={India}}
 
-\maketitle
-\bstctlcite{IEEEexample:BSTcontrol}   % activate "show all authors" (no et al.)
+\cortext[1]{Corresponding author}
 
-% =====================================================================
+% Research highlights (<=85 chars each)
+\begin{highlights}
+\item Area-exact framework compares gravity and magnetic compressibility on one metric.
+\item Effective bandlimit finds the degree beyond which models store only noise.
+\item SH truncation is coefficient-optimal but bit-inefficient vs the rate-distortion bound.
+\item Compressibility tracks source depth across Earth, Moon and Mars.
+\item Fully reproducible open pipeline with automated verification and test suite.
+\end{highlights}
+
 \begin{abstract}
 Spherical-harmonic truncation of a planetary potential field is lossy
 compression: retaining coefficients to degree $\lmax$ discards fine spatial
@@ -81,10 +82,10 @@ For the geoid the error decays slowly (slope $\gravSlope\pm\gravSlopeSE$);
 reaching 1 per cent requires degree~\gravLone\ and about \gravCoeffsOnePct\
 coefficients. The radial main field decays steeply (slope
 $\magSlope\pm\magSlopeSE$), reaching 1 per cent near degree~\magLone\ with
-only \magCoeffsOnePct\ coefficients---a $\sim$755-fold difference in storage at
-matched accuracy. A secondary crustal field decays more slowly than even the
-geoid. Grid-based errors agree with the analytic Parseval prediction to better
-than $10^{-13}$.
+only \magCoeffsOnePct\ coefficients---a $\sim$\compressionRatio-fold difference
+in storage at matched accuracy. A secondary crustal field decays more slowly
+than even the geoid. Grid-based errors agree with the analytic Parseval
+prediction to better than $10^{-13}$.
 
 The compressibility contrast tracks spectral character and source depth: the
 dipole-dominated outer-core field concentrates power at the lowest degrees and
@@ -98,15 +99,18 @@ geoids, temporal IGRF epochs, and derived gravity functionals. Data, code, and
 all figures reproduce from a single pipeline command.
 \end{abstract}
 
-\begin{IEEEkeywords}
-Spherical harmonics, spectral truncation, geoid, EGM2008, geomagnetic field,
-IGRF-13, degree variance, data compression.
-\end{IEEEkeywords}
+% Keywords separated by \sep
+\begin{keywords}
+Spherical harmonics\sep spectral truncation\sep geoid\sep EGM2008\sep
+geomagnetic field\sep IGRF-13\sep degree variance\sep data compression
+\end{keywords}
+
+\maketitle
 
 % =====================================================================
 \section{Introduction}
 
-\IEEEPARstart{H}{ow} many numbers does it take to represent a planetary
+How many numbers does it take to represent a planetary
 potential field to relative accuracy $\varepsilon$, and is spherical-harmonic
 degree truncation an efficient way to store them? These questions arise whenever
 a global model must be stored, transmitted, or evaluated at limited precision:
@@ -117,20 +121,25 @@ the truncation-accuracy trade-off has not been placed on a common, rigorously
 verified, cross-field footing that also quantifies information-theoretic efficiency.
 
 Earth's gravity field is routinely represented by truncated spherical-harmonic
-models such as EGM2008, which reaches degree~2190~\cite{pavlis2012egm2008}. Dedicated
+models such as EGM2008, which nominally reaches degree~2190~\citep{pavlis2012egm2008};
+calibrated commission errors from ICGEM indicate that the per-degree
+signal-to-noise ratio drops below unity at approximately degree~1787, making
+this the effective information ceiling (or useful resolution limit) of the
+model---the remaining 403 degrees amplify noise rather than resolve signal.
+Dedicated
 satellite missions GRACE and GOCE constrain the long-to-medium
-wavelengths~\cite{tapley2004grace,pail2011}, and combined models achieve a harmonic
-half-wavelength of about 9~km over land~\cite{hirt2013} (the finer $\sim$200~m
+wavelengths~\citep{tapley2004grace,pail2011}, and combined models achieve a harmonic
+half-wavelength of about 9~km over land~\citep{hirt2013} (the finer $\sim$200~m
 sometimes quoted is the spacing of the auxiliary topographic grid used to augment
 them, not the harmonic resolution itself; see Appendix~\ref{app:resolution}). The
 geomagnetic main field is described by the IGRF, whose thirteenth generation
-reaches degree~13~\cite{alken2021igrf13}, while research models such as CHAOS track
-its secular variation~\cite{finlay2016}. These models underlie applications from
+reaches degree~13~\citep{alken2021igrf13}, while research models such as CHAOS track
+its secular variation~\citep{finlay2016}. These models underlie applications from
 satellite orbit determination and sea-level studies to marine tectonic mapping from
-altimeter-derived gravity~\cite{sandwell1997,sandwell2014marine}. Although the
+altimeter-derived gravity~\citep{sandwell1997,sandwell2014marine}. Although the
 spectral content of each field is well characterised individually---gravity by
-Kaula's power law~\cite{kaula1963,kaula1966} and the main field by the
-Lowes--Mauersberger spectrum~\cite{mauersberger1956,lowes1966}---a common
+Kaula's power law~\citep{kaula1963,kaula1966} and the main field by the
+Lowes--Mauersberger spectrum~\citep{mauersberger1956,lowes1966}---a common
 normalised compression footing and explicit information-theoretic bound have not
 been reported.
 
@@ -163,18 +172,18 @@ contributions are:
 
 \rh{Data and software.}
 All coefficients were obtained through the built-in datasets of
-\texttt{pyshtools} version 4.14.1~\cite{wieczorek2018shtools}, accessed in June
-2026. The gravity model is EGM2008~\cite{pavlis2012egm2008}, served from the
+\texttt{pyshtools} version 4.14.1~\citep{wieczorek2018shtools}, accessed in June
+2026. The gravity model is EGM2008~\citep{pavlis2012egm2008}, served from the
 International Centre for Global Earth Models; the geomagnetic main field is
-IGRF-13 at epoch 2020.0~\cite{alken2021igrf13}, served from NOAA's National
+IGRF-13 at epoch 2020.0~\citep{alken2021igrf13}, served from NOAA's National
 Centers for Environmental Information; and a secondary lithospheric model,
-NGDC-720~\cite{maus2010ngdc720}, is taken from the same source. The reference
+NGDC-720~\citep{maus2010ngdc720}, is taken from the same source. The reference
 ellipsoid used for the geoid is WGS84, supplied by the \texttt{boule}
-package~\cite{uieda2020boule}, with normal-field zonal coefficients following
-the Geodetic Reference System 1980~\cite{moritz1980grs80}. Numerical work used
-NumPy~\cite{harris2020numpy} and SciPy~\cite{virtanen2020scipy}; figures used
-Matplotlib~\cite{hunter2007matplotlib} with a colour-blind-friendly
-palette~\cite{wong2011color} and a diverging colour scale centred at zero for
+package~\citep{uieda2020boule}, with normal-field zonal coefficients following
+the Geodetic Reference System 1980~\citep{moritz1980grs80}. Numerical work used
+NumPy~\citep{harris2020numpy} and SciPy~\citep{virtanen2020scipy}; figures used
+Matplotlib~\citep{hunter2007matplotlib} with a colour-blind-friendly
+palette~\citep{wong2011color} and a diverging colour scale centred at zero for
 all anomaly and residual maps.
 
 \rh{Derived scalar fields.}
@@ -192,7 +201,7 @@ Lowes--Mauersberger spectrum is a rescaling of that same power, shown only for
 the spectral figure. The secondary
 crustal field was synthesised as $B_r$ from NGDC-720, which is zero below degree
 16 by construction. High-degree fields were evaluated using a stable recursion
-for the normalised associated Legendre functions~\cite{holmes2002}. Each field
+for the normalised associated Legendre functions~\citep{holmes2002}. Each field
 was expressed as a band-limited set of coefficients normalised to $4\pi$, so
 that truncating the scalar field is identical to truncating the source model.
 
@@ -206,7 +215,7 @@ construction $\eps(\lref)=0$.
 
 \rh{Exact area weighting.}
 The error integral was evaluated on a Gauss--Legendre quadrature grid, which
-integrates band-limited functions exactly~\cite{driscoll1994,sneeuw1994}. The
+integrates band-limited functions exactly~\citep{driscoll1994,sneeuw1994}. The
 area weight of grid cell $(i,j)$ is $W_{ij}=w_i\,(2\pi/n_\phi)$, where $w_i$ are
 the Gauss--Legendre latitude weights and $n_\phi$ is the number of longitudes;
 these weights sum to $4\pi$, and the duplicated $360^\circ$ meridian is excluded
@@ -222,7 +231,7 @@ summarised by an ordinary-least-squares fit of $\log_{10}\eps$ against
 $\log_{10}\lmax$ over an intermediate range that avoids the low-degree head and
 the roll-off near $\lref$ (degrees 4--300 for gravity, 1--12 for the magnetic
 main field, 16--110 for the crustal field), following the established practice
-of modelling spectral decay as a power law~\cite{rapp1989}; the uncertainty on
+of modelling spectral decay as a power law~\citep{rapp1989}; the uncertainty on
 the slope is a delete-one-degree jackknife standard error. As an independent
 characterisation we also fit the degree-variance spectrum
 $\sigma_\ell^2\propto\ell^{-\alpha}$ by weighted least squares (weights
@@ -254,9 +263,9 @@ degrees. At $\lmax=10$ only continental-scale undulations are present;
 successively higher degrees add progressively finer structure, and the field
 spans roughly $-111$ to $+95$~m once expressed relative to the ellipsoid.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
   \centering
-  \includegraphics[width=\textwidth]{fig1_gravity_reconstructions.pdf}
+  \includegraphics[width=\columnwidth]{fig1_gravity_reconstructions.pdf}
   \caption{EGM2008 geoid undulation $N$ (metres, relative to WGS84) at four
   truncation degrees $\lmax \in \{10, 30, 90, 360\}$; degrees~0 and~1 are
   removed. At $\lmax=10$ only continental-scale ($\approx 2000$~km
@@ -264,28 +273,29 @@ spans roughly $-111$ to $+95$~m once expressed relative to the ellipsoid.
   structure. That appreciable power persists to $\lmax=360$ is precisely why the
   error curve in Figure~\ref{fig:eps} decays slowly.}
   \label{fig:recon}
-\end{figure*}
+\end{figure}
 
 \rh{Power spectra.}
 Figure~\ref{fig:spectra} shows the degree-variance spectra. The geoid spectrum
 decreases slowly with degree, approximately following Kaula's
-rule~\cite{kaula1966,rapp1989}, so a large fraction of the signal resides at
+rule~\citep{kaula1966,rapp1989}, so a large fraction of the signal resides at
 high degree. The IGRF-13 Lowes--Mauersberger spectrum is dominated by the
 degree-1 dipole and falls steeply to the model limit at degree 13. These shapes
 anticipate the contrasting error decay below.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
   \centering
-  \includegraphics[width=\textwidth]{fig3_power_spectra.pdf}
+  \includegraphics[width=\columnwidth]{fig3_power_spectra.pdf}
   \caption{Degree-variance power spectra on log--log axes. (a) EGM2008 geoid
   degree variance (m$^2$): slowly declining, with the Kaula power-law decay
   shown for reference. (b) IGRF-13 Lowes--Mauersberger spectrum $R_\ell$
   (nT$^2$): the $\ell=1$ dipole holds $\sim$97 per cent of the power and the
   spectrum drops steeply to degree~13. The contrast in spectral slope between
   (a) and (b) directly predicts the 3.4-fold difference in error-curve slope
-  and the 755-fold difference in coefficient count at matched accuracy.}
+  and the \compressionRatio-fold difference in coefficient count at matched
+  accuracy.}
   \label{fig:spectra}
-\end{figure*}
+\end{figure}
 
 \rh{Truncation error.}
 Figure~\ref{fig:eps} presents the relative error $\eps(\lmax)$ for the geoid and
@@ -312,18 +322,18 @@ the asymptotic relation $p=(1-\alpha)/2$ reproduces the geoid slope, but for the
 13-degree main field it is only an effective index, and for the near-white
 crustal spectrum ($\alpha<1$) it does not apply.
 
-\begin{table*}[!t]
+\begin{table}[!t]
   \centering
   \caption{Headline numbers (deterministic; independently audited). The decay
   exponent is the log--log slope of $\eps$ against $\lmax$ with a
   delete-one-degree jackknife standard error; thresholds are the degrees at which
   $\eps$ crosses each level. At 1 per cent accuracy, the main field requires
   \magCoeffsOnePct\ coefficients versus $\sim$\gravCoeffsOnePct\ for the geoid:
-  a $\sim$755-fold difference that reflects the 3.4-times steeper decay slope.
-  An oracle best-$N$-term selection (keeping the $N$ largest coefficients) lowers
-  the geoid 1 per cent error by only 0.3 percentage points relative to straight
-  degree truncation, confirming the spherical-harmonic basis is coefficient-optimal
-  for globally distributed fields.}
+  a $\sim$\compressionRatio-fold difference that reflects the 3.4-times steeper
+  decay slope. An oracle best-$N$-term selection (keeping the $N$ largest
+  coefficients) lowers the geoid 1 per cent error by only 0.3 percentage points
+  relative to straight degree truncation, confirming the spherical-harmonic basis
+  is coefficient-optimal for globally distributed fields.}
   \label{tab:headline}
   \begin{tabular}{lccccc}
     \toprule
@@ -335,9 +345,9 @@ crustal spectrum ($\alpha<1$) it does not apply.
     Crustal $B_r$ ($\lref{=}133$, sec.) & $\lithSlope\pm\lithSlopeSE$ & \lithLten  & \lithLfive  & \lithLone & $\sim$\lithCoeffsOnePct \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[!t]
   \centering
   \caption{Extended results companion to Table~\ref{tab:headline}: decay exponent
   $\hat p$ (the $\eps$ log--log slope), spectral index $\hat\alpha$
@@ -349,7 +359,12 @@ crustal spectrum ($\alpha<1$) it does not apply.
   the gravity gradient and the disturbance/anomaly ($\alpha<1$) and the
   band-limited main field it is an effective or inapplicable index, as noted for
   the spectral fit in Methods. Values from \texttt{planetary.csv},
-  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}.}
+  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}. The Earth geoid
+  row ($\hat p = -0.861$) uses the pyshtools round-trip path (Bruns correction
+  with latitude-dependent $\gamma$); the Geoid $N$ functional row
+  ($\hat p = -0.898$) uses the raw-Stokes path (fixed mean $\gamma$); the
+  4 per cent difference reflects the latitude dependence of the normal gravity
+  $\gamma(\varphi)$ in the first-order Bruns correction.}
   \label{tab:extended}
   \begin{tabular}{lccccc}
     \toprule
@@ -371,7 +386,7 @@ crustal spectrum ($\alpha<1$) it does not apply.
     Epoch 2020              & $-2.924$ & $7.509$ & $-3.254$ & $5.9$ & $49$ \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}
 
 \begin{figure}[!t]
   \centering
@@ -379,8 +394,8 @@ crustal spectrum ($\alpha<1$) it does not apply.
   \caption{Relative $L^2$ reconstruction error $\eps(\lmax)$ on log--log axes.
   The error is the exact area-weighted Parseval ratio; each curve is
   deterministic. The geoid slope ($\gravSlope$) and main-field slope
-  ($\magSlope$) differ by a factor of 3.4, implying a 755-fold difference in
-  coefficient count at 1 per cent accuracy (\gravCoeffsOnePct\ vs
+  ($\magSlope$) differ by a factor of 3.4, implying a \compressionRatio-fold
+  difference in coefficient count at 1 per cent accuracy (\gravCoeffsOnePct\ vs
   \magCoeffsOnePct). Dashed lines show the log--log fits; squares mark the 10,
   5, and 1 per cent crossings; the crustal field (secondary) decays most slowly.}
   \label{fig:eps}
@@ -403,8 +418,8 @@ its coefficients to fall below 10 percent.
   geoid at every storage budget up to degree~13, while the crustal field
   (secondary) compresses poorly. At the 1 per cent level the main field requires
   \magCoeffsOnePct\ coefficients against $\sim$\gravCoeffsOnePct\ for the geoid:
-  the same relative accuracy at $\sim$755 times lower storage. Squares mark the
-  15, 10, 5, 2.5, and 1 per cent levels.}
+  the same relative accuracy at $\sim$\compressionRatio\ times lower storage.
+  Squares mark the 15, 10, 5, 2.5, and 1 per cent levels.}
   \label{fig:pareto}
 \end{figure}
 
@@ -414,18 +429,18 @@ the error is about 5 percent. The discarded short-wavelength power is organised
 along tectonically active plate boundaries---subduction zones and trenches such
 as those of the Andes, Indonesia and the western Pacific, and active orogens
 such as the Himalaya---where short-wavelength geoid anomalies are
-largest~\cite{hirt2013} because the supporting masses are only partially
+largest~\citep{hirt2013} because the supporting masses are only partially
 isostatically compensated. This spatial association is reported qualitatively.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
   \centering
-  \includegraphics[width=\textwidth]{fig5_gravity_residual.pdf}
+  \includegraphics[width=\columnwidth]{fig5_gravity_residual.pdf}
   \caption{Geoid signal discarded by truncation: the residual
   $N_{\mathrm{ref}} - N_{\lmax}$ (metres) between the reference geoid
   ($\lref=360$) and its truncation at $\lmax=38$ (where $\eps$ is about 5
   percent). Diverging colour scale centred at zero.}
   \label{fig:resid}
-\end{figure*}
+\end{figure}
 
 \rh{Verification.}
 The grid-based error and the analytic Parseval prediction
@@ -460,13 +475,13 @@ error, and a shallow spectrum yields a slowly falling error, exactly as
 \rh{Interpretation.}
 The contrast reflects the physical source of each field. The geomagnetic main
 field originates in the fluid outer core and is dominated by the degree-1
-dipole~\cite{backus1996,finlay2016}, so its power is concentrated at the lowest
+dipole~\citep{backus1996,finlay2016}, so its power is concentrated at the lowest
 degrees and it is intrinsically limited to about degree 13; it is therefore the
 most compressible of the fields examined. The geoid reflects density structure
 distributed through the crust and mantle and carries appreciable power across a
-wide range of degrees~\cite{kaula1963,rapp1989}, so it is intermediate. The
+wide range of degrees~\citep{kaula1963,rapp1989}, so it is intermediate. The
 crustal magnetic field, produced by shallow, laterally varying magnetisation,
-has a nearly white spectrum~\cite{maus2008,maus2010ngdc720} and is the least
+has a nearly white spectrum~\citep{maus2008,maus2010ngdc720} and is the least
 compressible. An important consequence is that ``the magnetic field compresses
 better than gravity'' holds only for the core/main field; the crustal magnetic
 field compresses worse than gravity, so magnetism is not a single category in
@@ -514,7 +529,7 @@ Degree truncation incurs two separable kinds of inefficiency. The first is
 \emph{coefficient} inefficiency: could a reordering of basis functions store
 fewer coefficients at matched error? By the Kolmogorov $n$-width of the
 isotropic Sobolev class $B^{s_*}(S^2)$, degree truncation is rate-optimal among
-all $n$-dimensional linear approximations~\cite{pinkus1985,kamzolov1982};
+all $n$-dimensional linear approximations~\citep{pinkus1985,kamzolov1982};
 coefficient efficiency $\eta_{\rm coeff}=1$ in the order sense. This is
 confirmed empirically: an oracle best-$N$-term selection (keeping the $N$
 largest coefficients) lowers the geoid 1 per cent error by only 0.3 percentage
@@ -527,7 +542,7 @@ The second is \emph{bit} inefficiency. Storing each retained coefficient as a
 32-bit float uses more bits than the rate-distortion floor requires. Modelling
 the coefficients as independent Gaussian sources with per-coefficient variance
 $\sigma_{\ell m}^2 = \sigma_\ell^2/(2\ell+1)$, the reverse water-fill
-construction~\cite{cover2006elements} gives the minimum achievable bits
+construction~\citep{cover2006elements} gives the minimum achievable bits
 $B_{\rm WF}$ at the target distortion $D = \varepsilon^2 \lVert f \rVert^2$. At
 1 per cent error, float32 storage of the geoid coefficients uses approximately
 11 times more bits than $B_{\rm WF}$; a water-fill-guided quantizer reduces
@@ -537,7 +552,7 @@ compatible with the coefficient-optimal degree-truncation strategy.
 
 \rh{Global scope and localised alternatives.}
 The truncation studied here is a global operation: a single $\lmax$ applies
-uniformly over the sphere. Slepian functions~\cite{simons2006slepian} concentrate
+uniformly over the sphere. Slepian functions~\citep{simons2006slepian} concentrate
 bandlimited signal within a chosen region and are the $L^2$-optimal localisation
 of a global spherical-harmonic basis. For the globally distributed fields
 analysed here, the Slepian and truncation representations converge (in the limit
@@ -563,9 +578,13 @@ modest sensitivity of the 1 percent threshold noted above. The crustal model is 
 133 from a higher-degree model, so its threshold degrees lie close to its
 reference and are best read through its decay slope. The compression ratio
 counts coefficients only and does not model quantisation or entropy coding, so
-it is an upper bound on what a real codec would store. Finally, the compression ratio counts coefficients only and does not model
-quantisation or entropy coding; the rate-distortion and codec results of
-Section~\ref{sec:disc} give the bit-level picture.
+it is an upper bound on what a real codec would store. The rate-distortion and
+codec results of Section~\ref{sec:disc} give the bit-level picture. The
+effective information ceiling of EGM2008 at degree~1787 (where the
+per-degree SNR drops to unity; see Introduction) is distinct from the
+compression threshold: the geoid 1 per cent accuracy threshold is at
+degree~191, well within the signal-dominated band, so model noise does not
+affect the compression results reported here.
 
 % =====================================================================
 \section{Conclusion}
@@ -587,7 +606,10 @@ additional derived functionals, to higher reference degrees, and to alternative
 basis choices, while retaining the same verified, area-weighted error metric.
 
 % =====================================================================
-\appendices
+\printcredits
+
+% =====================================================================
+\appendix
 \section{Spherical-harmonic resolution}
 \label{app:resolution}
 Table~\ref{tab:resolution} relates the truncation degree to the spatial
@@ -622,14 +644,26 @@ auxiliary topographic data, not the harmonic truncation. (Values computed by
 \end{table}
 
 % =====================================================================
+\section*{CRediT authorship contribution statement}
+\textbf{Palaash Gang}: Conceptualization, Methodology, Software, Formal
+Analysis, Investigation, Writing -- Original Draft, Writing -- Review \&
+Editing, Visualization.
+
+% =====================================================================
+\section*{Declaration of competing interest}
+The author declares that there are no competing interests.
+
+% =====================================================================
 \section*{Data and Code Availability}
 The spherical-harmonic models analysed here are publicly available: EGM2008
 through the International Centre for Global Earth Models, and IGRF-13 and
 NGDC-720 through NOAA's National Centers for Environmental Information. The
-analysis relies only on open-source software (\texttt{pyshtools},
-\texttt{boule}, NumPy, SciPy and Matplotlib). The analysis code and the derived
-results (fixed seed 20240606) are available from the author on reasonable
-request.
+analysis code and all derived results are openly available at
+\url{https://github.com/palaashgang/spherical-harmonics-earth-fields}
+(version \texttt{v1.0}, archived at Zenodo:
+\url{https://doi.org/10.5281/zenodo.XXXXXXX} [PLACEHOLDER --- to be registered
+before submission]). A single pipeline command (\texttt{make all}) reproduces
+all figures and tables from model downloads.
 
 % =====================================================================
 \section*{Acknowledgments}
@@ -639,7 +673,7 @@ providers of the EGM2008, IGRF-13 and NGDC-720 models for public access to the
 data.
 
 % =====================================================================
-\bibliographystyle{IEEEtran}
+\bibliographystyle{cas-model2-names}
 \bibliography{references,references_phase2}
 
 \end{document}

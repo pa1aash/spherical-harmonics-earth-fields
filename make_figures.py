@@ -467,6 +467,7 @@ def _write_numbers_tex(results, outdir=None):
                " asymptotic prediction.", None)]
     macros += _field_macros("grav", gfit, gthr, grav_r)
     macros.append(("\\gravCoeffsOnePct", _tex_approx(_ncoef_ceil(gthr[0.01]))))
+    macros.append(("\\compressionRatio", "%d" % round(_ncoef_ceil(gthr[0.01]) / _ncoef_ceil(mthr[0.01]))))
     macros.append(("% Magnetic main field (IGRF-13 B_r)", None))
     macros += _field_macros("mag", mfit, mthr, mag_r)
     macros.append(("\\magCoeffsOnePct", "%d" % _ncoef_ceil(mthr[0.01])))
