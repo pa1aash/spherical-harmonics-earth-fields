@@ -183,15 +183,15 @@ def main():
 
     g_field = S.gravity_scalar_field()
     s_g = g_field["s"]
-    Pl_intern = s_g.spectrum()
-    eps_G = eps_from_degree_variance(Pl_intern, lmax_g, lmin=2)   # intern field
+    Pl_pysh = s_g.spectrum()
+    eps_G = eps_from_degree_variance(Pl_pysh, lmax_g, lmin=2)   # pyshtools GLQ field
     eps_Sw, eps_Su = eps_regular_grid(s_g, C.GRAV_LREF, lmax_g)   # indep. grid
 
-    d_intern = thresholds_from(lmax_g, eps_G)        # standard geoid (headline)
+    d_pysh = thresholds_from(lmax_g, eps_G)        # standard geoid (headline)
     d_raw = thresholds_from(lmax_g, eps_R)           # raw, GRS80 normal, r=a
     d_nod2 = thresholds_from(lmax_g, eps_R_nodeg2)   # drop deg<=2 entirely
     print("  variant (geoid definition)            l@10%   l@5%    l@1%")
-    for name, d in [("INTERN std (pysh geoid/WGS84)", d_intern),
+    for name, d in [("PYSH std (pysh geoid/WGS84)", d_pysh),
                     ("RAW (GRS80 normal, r=a)", d_raw),
                     ("drop degrees<=2 entirely", d_nod2)]:
         print("  %-30s %s" % (name, "  ".join(
@@ -203,21 +203,21 @@ def main():
     aw_effect = float(np.max(np.abs(eps_Sw - eps_Su)))    # unweighted is wrong
     # degree-2 share drives the low-degree sensitivity
     sh_raw = 100 * Pl_raw[2] / Pl_raw[2:].sum()
-    sh_int = 100 * Pl_intern[2] / Pl_intern[2:len(Pl_intern)].sum()
+    sh_int = 100 * Pl_pysh[2] / Pl_pysh[2:len(Pl_pysh)].sum()
     fr = g_field["fit_range"]; mask = (lmax_g >= fr[0]) & (lmax_g <= fr[1])
     slope_G = S.fit_loglog(lmax_g[mask], eps_G[mask])[0]
     slope_R = S.fit_loglog(lmax_g[mask], eps_R[mask])[0]
     eps100 = float(np.interp(100, lmax_g, eps_G))
     print("  AREA WEIGHTING: |GLQ - sin(theta) grid| = %.2e (PASS<5e-3); "
           "|weighted - UNWEIGHTED| = %.3f" % (aw_agree, aw_effect))
-    print("  degree-2 power share: RAW=%.1f%%  intern=%.1f%% (drives low-l "
+    print("  degree-2 power share: RAW=%.1f%%  pysh=%.1f%% (drives low-l "
           "threshold sensitivity)" % (sh_raw, sh_int))
-    print("  eps(l=100) [intern] = %.4f -> 'sub-1%% near 100' is %s"
+    print("  eps(l=100) [pysh] = %.4f -> 'sub-1%% near 100' is %s"
           % (eps100, "FALSE" if eps100 > 0.01 else "true"))
-    print("  decay exponent p_hat: intern=%+.3f  raw=%+.3f" % (slope_G, slope_R))
+    print("  decay exponent p_hat: pysh=%+.3f  raw=%+.3f" % (slope_G, slope_R))
     mono_G = bool(np.all(np.diff(eps_G) <= 1e-9))
-    print("  monotonic (intern): %s" % mono_G)
-    report["gravity"] = dict(thr=d_intern, thr_raw=d_raw, thr_nod2=d_nod2,
+    print("  monotonic (pysh): %s" % mono_G)
+    report["gravity"] = dict(thr=d_pysh, thr_raw=d_raw, thr_nod2=d_nod2,
                              slope=slope_G, slope_raw=slope_R, aw_agree=aw_agree,
                              aw_effect=aw_effect, mono=mono_G, eps100=eps100,
                              sh_int=sh_int, sh_raw=sh_raw)
@@ -229,16 +229,16 @@ def main():
     Pl_m_raw = raw_Br_degree_variance(igrf, C.MAG_LREF)
     eps_mR = eps_from_degree_variance(Pl_m_raw, lmax_m, lmin=1)
     m_field = S.magnetic_scalar_field()
-    Pl_m_intern = m_field["s"].spectrum()
-    eps_mG = eps_from_degree_variance(Pl_m_intern, lmax_m, lmin=1)
-    # spectrum agreement (raw vs intern), nT^2
-    L = min(len(Pl_m_raw), len(Pl_m_intern))
-    spec_rel = np.abs(Pl_m_raw[1:L] - Pl_m_intern[1:L]) / Pl_m_intern[1:L]
+    Pl_m_pysh = m_field["s"].spectrum()
+    eps_mG = eps_from_degree_variance(Pl_m_pysh, lmax_m, lmin=1)
+    # spectrum agreement (raw vs pysh GLQ), nT^2
+    L = min(len(Pl_m_raw), len(Pl_m_pysh))
+    spec_rel = np.abs(Pl_m_raw[1:L] - Pl_m_pysh[1:L]) / Pl_m_pysh[1:L]
     d_mR = thresholds_from(lmax_m, eps_mR)
     d_mG = thresholds_from(lmax_m, eps_mG)
     print("  RAW-Parseval thresholds : %s" % fmt_thr(d_mR))
-    print("  GLQ (intern) thresholds : %s" % fmt_thr(d_mG))
-    print("  max rel diff B_r spectrum (raw vs intern): %.2e" % spec_rel.max())
+    print("  GLQ (pysh) thresholds : %s" % fmt_thr(d_mG))
+    print("  max rel diff B_r spectrum (raw vs pysh): %.2e" % spec_rel.max())
     fr = m_field["fit_range"]; mask = (lmax_m >= fr[0]) & (lmax_m <= fr[1])
     slope_mR = S.fit_loglog(lmax_m[mask], eps_mR[mask])[0]
     print("  decay exponent p_hat (RAW) = %+.3f" % slope_mR)
@@ -309,7 +309,7 @@ def main():
           % (gv["aw_agree"], tol, P(gv["aw_agree"] < tol)))
     print("[area weighting]  weighting is NOT optional (|wtd-unwtd|=%.3f > 0.02): %s"
           % (gv["aw_effect"], P(gv["aw_effect"] > 0.02)))
-    print("[magnetic RAW]    B_r spectrum raw-coeffs == intern field (%.1e<1e-6): %s"
+    print("[magnetic RAW]    B_r spectrum raw-coeffs == pysh GLQ field (%.1e<1e-6): %s"
           % (mg["spec_rel"], P(mg["spec_rel"] < 1e-6)))
     print("[monotonic]       gravity %s   magnetic %s"
           % (P(gv["mono"]), P(mg["mono"])))
