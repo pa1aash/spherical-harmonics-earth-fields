@@ -1,9 +1,40 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 4 (Reproducibility / Code Hardening — all tasks 4.1–4.10 complete)  
+**Phase done:** 5 (Writing — all tasks 5.1–5.11 complete)  
 **Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS (literal; supporting) · **Gate D:** NULL (global accounting)  
 **Venue decision:** **Computers & Geosciences (C&G-only)** — not pursuing J. Geodesy  
 **Last updated:** 2026-06-11
+
+---
+
+## Phase 5 result (Writing — all tasks 5.1–5.11 complete)
+
+Compile: **9 pages, 0 warnings, 0 undefined refs**. Banned-word grep = 0.
+
+### 🚦 PHASE 5 GATE — PASS
+
+| Check | Result |
+|---|---|
+| Banned-word grep (`descriptive\|deliberately limited\|do not propose\|do not claim\|associative`) | **0 hits** |
+| pdflatex 3× + bibtex (9 pp, 0 undefined) | **PASS** |
+
+### Task summary
+
+| Task | Deliverable |
+|---|---|
+| 5.1 | All disclaimers deleted; abstract/intro fully rewritten |
+| 5.2 | `\section{Mathematical Background}` replaced with `\input{theoretical_framework}`; `\bibliography` extended to `references,references_phase2` |
+| 5.3 | `\rh{Compression efficiency.}` in Discussion: η_coeff=1 (n-width), float32 11× above RD floor, codec within 1.4× |
+| 5.4 | Abstract rewritten: ≤250 words; −0.861/−2.924; 755×; RD/codec gap; no banned words |
+| 5.5 | Intro restructured: open problem → context/survey → 4-bullet contributions list |
+| 5.6 | `\rh{Physical scales.}` paragraph: degree-12 ↔ 1668 km mantle convection, degree-6 ↔ outer-core scale |
+| 5.7 | Table I + Figs 1–4 captions rewritten (what/observe/imply; 755× explicit in Fig-3/Fig-4 captions) |
+| 5.9 | `references_phase2.bib`: added `simons2006slepian`, `cover2006elements`, `rexer2015spectral` (DOIs need Phase 6 web-verify) |
+| 5.10 | Parseval claim: `1×10^{-14}` → `2×10^{-14}` |
+| 5.11 | `\rh{Global scope and localised alternatives.}` paragraph: Slepian positioning; Gate D null = global-vs-local artifact |
+
+### Phase 5 commit
+`4c0c4cd` — all 5.1–5.11 changes in one commit.
 
 ---
 
@@ -338,14 +369,18 @@ from the public record.
 
 ---
 
-## NEXT: Session 6 (Phase 4 — reproducibility / code hardening)
+## NEXT: Session 8 (Phase 6 — submission prep)
 
-**Phase 4 (Reproducibility) is COMPLETE.** All gate checks green (139 tests,
-AUDIT PASS, PDF 7 pp, `figures.py --from-cache` all 6 PASS).
+**Phase 5 (Writing) is COMPLETE.** Banned-word gate PASS; 9-page draft compiles clean.
 
-**NEXT: Session 7 = Phase 5 (Writing, C&G framing):**
-Lead with the **rate-distortion / codec bit-efficiency gap**; fold in the verified
-Theoretical Framework (5.2); add the Slepian positioning paragraph framing the
-wavelet showdown as the out-of-scope
-global-vs-local accounting artifact (5.11); delete the old optimality disclaimers
-(5.1, now replaced by the Table I best-N-term footnote).
+**NEXT: Session 8 = Phase 6 (Submission Prep, C&G formatting):**
+- 6.1: Reformat to `cas-sc.cls` (single-column, double-spaced; drop IEEEtran)
+- 6.2: Convert all citations to author-date (Pavlis et al., 2012 style)
+- 6.3: Write Highlights (5 bullets ≤85 chars each)
+- 6.4: Code availability section + push repo public + Zenodo DOI
+- 6.5: CRediT authorship statement + competing-interests statement
+- 6.6: Cover letter
+- 6.7: arXiv preprint post
+- 6.8: Final gate (`make all` clean; PDF recompiled; repo public + archived)
+- Web-verify DOIs in `references_phase2.bib` for `simons2006slepian`, `rexer2015spectral` (marked NEEDS-VERIFY)
+- S8: git-history fresh-init snapshot (before repo goes public)
