@@ -1,9 +1,84 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** 5 (Writing — all tasks 5.1–5.11 complete)  
-**Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS (literal; supporting) · **Gate D:** NULL (global accounting)  
-**Venue decision:** **Computers & Geosciences (C&G-only)** — not pursuing J. Geodesy  
+**Phase done:** preprint-final (all automated tasks complete; 5 manual steps remain)  
+**Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS · **Gate D:** NULL · **Final Gate:** PASS  
+**Venue decision:** EarthArXiv (preprint, preferred) + C&G (journal, deferred)  
 **Last updated:** 2026-06-11
+
+---
+
+## Preprint-final result
+
+Compile: **article class, 16 pp (single-spaced), 0 errors, 0 undefined refs**. Plainnat bibliography. GitHub-only data section.  
+C&G version preserved in `main_casc.tex`.
+
+### 🚦 PREPRINT-FINAL GATE — ALL PASS
+
+| Check | Result |
+|---|---|
+| `make test` (139 tests) | **PASS** |
+| pdflatex 3×+bibtex: 0 errors | **PASS** |
+| pdflatex 3×+bibtex: 0 undefined refs | **PASS** |
+| Banned-word grep = 0 | **PASS** |
+| Scaffold grep (`PLACEHOLDER`, `XXXXXXX`) = 0 in main.tex | **PASS** |
+| No cas-sc/Elsevier macros in working main.tex | **PASS** |
+| `\bintern\b` = 0 in public-release snapshot | **PASS** |
+| Names (Ninaad, Adhvaryu) = 0 in snapshot | **PASS** |
+| `\compressionRatio` = 760 everywhere | **PASS** |
+| Table I (−0.861) vs Table II (−0.898) reconciled in caption | **PASS** |
+| l=1787 framed as information ceiling | **PASS** |
+| All citations resolve | **PASS** |
+
+### FINAL MANUAL STEPS (only Palaash)
+1. Push `public-release` branch → GitHub, make repo public
+2. Fill ORCID: replace `\texttt{[..]}` in main.tex
+3. Author prose rewrite (AI-generated text)
+4. Post to EarthArXiv (preferred, no endorsement); arXiv `physics.geo-ph` only with endorser
+5. C&G deferred: use `main_casc.tex`; register Zenodo DOI first
+
+### Preprint commits
+- `41cc300` — preprint conversion (article class, plainnat, GitHub-only data)
+
+---
+
+## Phase 6 result (Submission Prep)
+
+Compile: **cas-sc, 21 pp (double-spaced review), 0 errors**. Author-date cites: 0 numeric `\cite{}` remain.
+
+### 🚦 PHASE 6 STATUS
+
+| Task | Result |
+|---|---|
+| 6.1 Reformat to cas-sc.cls (review, double-spaced) | **DONE** — `\documentclass[a4paper,review]{cas-sc}` |
+| 6.2 Author-date citations (\citep) | **DONE** — 0 numeric `\cite{}` remain; cas-model2-names.bst |
+| 6.2b DOI fixes: kamzolov1982 (BF01140192), rexer2015spectral (-0822-4) | **DONE** |
+| 6.3 Highlights (5 bullets ≤85 chars) | **DONE** |
+| 6.4 Clean snapshot (orphan branch `public-release`, 1 commit) | **DONE** — forbidden-string grep: names=0, `\bintern\b`=0, -0.84=0, "about 47"=0 |
+| 6.5 CRediT + competing-interests | **DONE** — added to paper body |
+| 6.6 Cover letter | **DONE** — `cover_letter.tex` + PDF |
+| 6.7 arXiv preprint | **PENDING MANUAL** — endorser required; submit only after endorser confirmed |
+| 6.8 Final gate (push public + Zenodo DOI) | **PENDING MANUAL** — push `public-release` branch, register Zenodo DOI, update placeholder URLs in main.tex + cover_letter.tex |
+
+### Other fixes
+| Fix | Result |
+|---|---|
+| Compression ratio 755→760 (37249/49=760) via `\compressionRatio` macro | **DONE** |
+| Table II caption: explains −0.861 vs −0.898 slope (Bruns γ) | **DONE** |
+| EGM2008 effective bandlimit l=1787 framed as information ceiling | **DONE** |
+| cas-common.sty + thumbnails/ added to paper dir | **DONE** |
+
+### Remaining manual steps before submission
+1. **GitHub**: push `public-release` branch to public repo; confirm URL
+2. **Zenodo**: archive `public-release`, get DOI → replace `XXXXXXX` in main.tex + cover_letter.tex
+3. **arXiv 6.7**: only if physics.geo-ph endorser is confirmed — submit preprint
+4. **Re-compile** main.tex after updating Zenodo URL placeholder
+5. Verify word count: `texcount -merge -sum main.tex` should be ≤5500 for body
+
+### Phase 6 commits
+- `496070e` — cas-sc reformat, author-date cites, 760× ratio, DOI fixes, highlights, CRediT
+- `252d6be` — add cas-sc template files (cls, sty, bst, thumbnails)
+- `e41115b` — cover letter
+- `39a43a6` — rename audit.py intern→pysh
 
 ---
 
