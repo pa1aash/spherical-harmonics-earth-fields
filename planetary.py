@@ -63,6 +63,37 @@ def build():
     return rows
 
 
+def write_curves(outdir=None):
+    """Emit results/planetary_curves.csv: the EXACT per-degree Parseval error
+    eps(L) = sqrt( sum_{l>L} sigma_l^2 / sum_l sigma_l^2 ) at every integer
+    degree L for Earth / Moon / Mars, the data source for the planetary
+    decay-curve figure (Figure D).  Uses the SAME first-order-Bruns geoid fields
+    as build(); no new download (models are cached after the first run)."""
+    import numpy as np
+    if outdir is None:
+        outdir = C.DIR_RESULTS
+    fields = [
+        ("earth", S.gravity_scalar_field()),
+        ("moon", S.planetary_geoid_field("moon")),
+        ("mars", S.planetary_geoid_field("mars")),
+    ]
+    rows = []
+    for body, field in fields:
+        Pl = field["s"].spectrum()                 # sigma_l^2, index = degree
+        lref = field["lref"]
+        total = float(Pl.sum())
+        for L in range(lref + 1):
+            eps = float(np.sqrt(Pl[L + 1:].sum() / total))
+            rows.append(dict(body=body, label=field["label"], lref=lref,
+                             lmax=L, eps=eps))
+    os.makedirs(outdir, exist_ok=True)
+    out = os.path.join(outdir, "planetary_curves.csv")
+    pd.DataFrame(rows, columns=["body", "label", "lref", "lmax", "eps"]).to_csv(
+        out, index=False)
+    print("Wrote %s (%d rows)" % (out, len(rows)))
+    return out
+
+
 def main():
     print("=" * 72)
     print("Planetary geoid truncation (Task 3.1): Earth / Moon / Mars")
@@ -77,6 +108,7 @@ def main():
     df.to_csv(out, index=False)
     print(df.to_string(index=False))
     print("\nWrote %s" % out)
+    write_curves(C.DIR_RESULTS)
     print("\nDecay slope is the scale-free comparator across bodies "
           "(more negative = more compressible / redder spectrum).")
     return 0

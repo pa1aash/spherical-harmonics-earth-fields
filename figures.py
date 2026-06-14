@@ -387,6 +387,200 @@ def figure5_residual(grav_res, precomputed=None):
 
 
 # --------------------------------------------------------------------------- #
+# Figure A -- rate-distortion / codec bit-efficiency gap (CORE headline figure)
+# --------------------------------------------------------------------------- #
+_FIELDA = [("gravity", "Gravity geoid (EGM2008)", C.COLOR_GRAVITY),
+           ("magnetic", "Main field $B_r$ (IGRF-13)", C.COLOR_MAGNETIC),
+           ("crustal", "Crustal $B_r$ (NGDC-720)", C.COLOR_LITHO)]
+
+
+def figureA_codec(results_dir=None):
+    """Figure A: storage in bits vs target relative error for each field --
+    float32 coefficient storage, the rate-distortion floor (reverse water-fill),
+    and two realized coders (greedy quantizer, entropy-coded).
+
+    Every plotted number is read verbatim from results/water_fill.json
+    (float32 + RD floor) and results/codec_gap.json (greedy + entropy)."""
+    import json
+    if results_dir is None:
+        results_dir = C.DIR_RESULTS
+    with open(os.path.join(results_dir, "water_fill.json")) as fh:
+        wf = json.load(fh)
+    with open(os.path.join(results_dir, "codec_gap.json")) as fh:
+        cg = json.load(fh)
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.6), sharey=False)
+    ratios_1pct = {}
+    for ax, (key, label, color) in zip(axes, _FIELDA):
+        wrows = wf[key]
+        crows = cg[key]
+        eps = np.array([r["eps"] for r in wrows])
+        b_float = np.array([r["B_float32_bits"] for r in wrows])
+        b_wf = np.array([r["B_WF_bits"] for r in wrows])
+        # cross-check the two JSONs agree on the shared quantities
+        assert np.allclose(eps, [r["eps"] for r in crows]), "%s eps grid mismatch" % key
+        assert np.allclose(b_wf, [r["B_WF"] for r in crows], rtol=1e-6), \
+            "%s B_WF mismatch between water_fill.json and codec_gap.json" % key
+        b_real = np.array([r["B_real"] for r in crows])
+        b_ent = np.array([r["B_entropy"] for r in crows])
+
+        ax.plot(eps, b_float, "s-", color="0.35", lw=1.6, ms=5, label="float32")
+        ax.plot(eps, b_real, "^-", color=color, lw=1.6, ms=5,
+                label="greedy quantizer")
+        ax.plot(eps, b_ent, "v--", color=color, lw=1.4, ms=5, alpha=0.85,
+                label="entropy-coded")
+        ax.plot(eps, b_wf, "o-", color="k", lw=1.8, ms=4,
+                label="rate-distortion floor")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.invert_xaxis()                       # accuracy improves left -> right
+        ax.set_xlabel(r"Target relative error  $\varepsilon$")
+        ax.set_title(label, fontsize=12)
+        ax.legend(loc="upper right", fontsize=8.5, framealpha=0.95)
+        # record the eps=1% ratios for the (factual) caption
+        i1 = int(np.argmin(np.abs(eps - 0.01)))
+        ratios_1pct[key] = (b_float[i1] / b_wf[i1], b_real[i1] / b_wf[i1],
+                            b_ent[i1] / b_wf[i1])
+    axes[0].set_ylabel("Storage (bits)")
+    fig.suptitle("Storage in bits vs target accuracy: float32, realized coders, "
+                 "and the rate-distortion floor", fontsize=13)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    paths = _save(fig, "figA_codec_bits")
+
+    g = ratios_1pct["gravity"]; m = ratios_1pct["magnetic"]; c = ratios_1pct["crustal"]
+    cap = ("Figure A. Storage in bits versus target relative error $\\varepsilon$ "
+           "(both axes logarithmic; accuracy increases left to right) for the "
+           "geoid, main field, and crustal field. Each panel shows four "
+           "quantities: float32 coefficient storage, the rate-distortion floor "
+           "$B_{\\mathrm{WF}}$ (reverse water-filling of independent Gaussian "
+           "coefficients), and two realized coders -- a greedy scalar quantizer "
+           "($B_{\\mathrm{real}}$) and entropy coding of the quantized symbols "
+           "($B_{\\mathrm{entropy}}$). All values are read from "
+           "\\texttt{results/water\\_fill.json} (float32, floor) and "
+           "\\texttt{results/codec\\_gap.json} (greedy, entropy). At "
+           "$\\varepsilon=1\\%%$ the float32 storage is %.1f, %.1f and %.1f times "
+           "the floor for the geoid, main field and crustal field; the greedy "
+           "coder is %.2f, %.2f and %.2f times the floor and the entropy coder "
+           "%.2f, %.2f and %.2f times the floor (values below~1 indicate the "
+           "entropy of the quantized symbols falls under the Gaussian "
+           "rate-distortion bound). "
+           "[PALAASH: interpretation of the float32-vs-floor gap and the "
+           "coder-vs-floor gap goes here.]"
+           % (g[0], m[0], c[0], g[1], m[1], c[1], g[2], m[2], c[2]))
+    return paths, cap
+
+
+# --------------------------------------------------------------------------- #
+# Figure B -- downward-continuation compressibility of the main field (CORE)
+# --------------------------------------------------------------------------- #
+def figureB_radius(results_dir=None):
+    """Figure B: 1% truncation degree and decay slope of the IGRF main field as
+    it is analytically continued from Earth's surface to the core-mantle
+    boundary.  Every number from results/radius_compressibility.csv."""
+    import csv
+    if results_dir is None:
+        results_dir = C.DIR_RESULTS
+    aor, rkm, l1, slope = [], [], [], []
+    with open(os.path.join(results_dir, "radius_compressibility.csv")) as fh:
+        for row in csv.DictReader(fh):
+            rkm.append(float(row["r_km"])); aor.append(float(row["a_over_r"]))
+            l1.append(float(row["l_at_1pct"])); slope.append(float(row["decay_slope"]))
+    aor = np.array(aor); l1 = np.array(l1); slope = np.array(slope)
+
+    fig, ax1 = plt.subplots(figsize=(8.6, 5.6))
+    c1, c2 = C.COLOR_MAGNETIC, C.COLOR_GRAVITY
+    ax1.plot(aor, l1, "o-", color=c1, lw=1.8, ms=5)
+    ax1.set_xlabel(r"Continuation ratio  $a/r$  ($a=6371.2$ km surface; "
+                   r"$a/r{=}1.83$ at the CMB)")
+    ax1.set_ylabel(r"Degree at $\varepsilon=1\%$  ($\ell_{1\%}$)", color=c1)
+    ax1.tick_params(axis="y", labelcolor=c1)
+
+    ax2 = ax1.twinx()
+    ax2.plot(aor, slope, "s--", color=c2, lw=1.6, ms=5)
+    ax2.set_ylabel(r"Decay slope  $\hat{p}$", color=c2)
+    ax2.tick_params(axis="y", labelcolor=c2)
+    ax2.grid(False)
+    ax1.set_title("Downward-continuation compressibility of the IGRF main field")
+    paths = _save(fig, "figB_radius")
+
+    cap = ("Figure B. Compressibility of the IGRF-13 radial main field as it is "
+           "analytically continued downward from Earth's surface ($a/r=1$) to the "
+           "core--mantle boundary ($a/r\\approx1.83$, $r\\approx3480$ km). Left "
+           "axis (circles): the degree $\\ell_{1\\%%}$ at which the relative error "
+           "reaches 1\\%%, rising from %.1f at the surface to %.1f at the CMB. "
+           "Right axis (squares): the log--log decay slope $\\hat{p}$, changing "
+           "from $%.2f$ to $%.2f$. All values from "
+           "\\texttt{results/radius\\_compressibility.csv}. Caveat: this is the "
+           "analytic continuation of the degree-13 IGRF model, so the high-degree "
+           "amplification acts on coefficients near the model's noise floor; it is "
+           "a property of the model field, not a measurement at depth. "
+           "[PALAASH: interpretation of the depth--compressibility trend goes "
+           "here.]"
+           % (l1[0], l1[-1], slope[0], slope[-1]))
+    return paths, cap
+
+
+# --------------------------------------------------------------------------- #
+# Figure D -- planetary geoid decay curves (BREADTH; neutral)
+# --------------------------------------------------------------------------- #
+_FIELDD = [("earth", "Earth geoid (EGM2008, $\\ell_{\\mathrm{ref}}{=}360$)",
+            C.COLOR_GRAVITY, "o-"),
+           ("moon", "Moon geoid (GRGM1200B, $\\ell_{\\mathrm{ref}}{=}360$)",
+            C.COLOR_MAGNETIC, "s-"),
+           ("mars", "Mars areoid (GMM3, $\\ell_{\\mathrm{ref}}{=}90$)",
+            C.COLOR_LITHO, "^-")]
+
+
+def figureD_planetary(results_dir=None):
+    """Figure D: exact per-degree Parseval error eps(L) for the Earth, Moon and
+    Mars geoids.  Earth and Moon share lref=360 (comparable); Mars is referenced
+    to lref=90 and is NOT comparable on coefficient count.  Every number from
+    results/planetary_curves.csv (which reproduces the probe crossings)."""
+    import csv
+    if results_dir is None:
+        results_dir = C.DIR_RESULTS
+    data = {}
+    with open(os.path.join(results_dir, "planetary_curves.csv")) as fh:
+        for row in csv.DictReader(fh):
+            data.setdefault(row["body"], ([], []))
+            data[row["body"]][0].append(int(row["lmax"]))
+            data[row["body"]][1].append(float(row["eps"]))
+
+    fig, ax = plt.subplots(figsize=(8.4, 6.0))
+    for key, label, color, style in _FIELDD:
+        L = np.array(data[key][0], float); e = np.array(data[key][1], float)
+        m = (L >= 1) & (e > 0)
+        ax.plot(L[m], e[m], style, color=color, lw=1.8, ms=3, label=label)
+    ax.axhline(0.01, color=C.COLOR_THRESH, lw=0.9, ls=":", alpha=0.8)
+    ax.text(0.995, 0.01, " 1%", color=C.COLOR_THRESH, fontsize=9,
+            va="bottom", ha="right", transform=ax.get_yaxis_transform())
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel(r"Truncation degree  $\ell_{\max}$")
+    ax.set_ylabel(r"Relative $L^2(S^2)$ error  $\varepsilon$")
+    ax.set_title("Planetary geoid truncation error (exact Parseval)")
+    ax.legend(loc="lower left", framealpha=0.95)
+    ax.xaxis.set_major_formatter(mticker.ScalarFormatter())
+    paths = _save(fig, "figD_planetary")
+
+    cap = ("Figure D. Exact relative $L^2(S^2)$ truncation error "
+           "$\\varepsilon(\\ell_{\\max})=\\sqrt{\\sum_{\\ell>\\ell_{\\max}}"
+           "\\sigma_\\ell^2/\\sum_\\ell\\sigma_\\ell^2}$ for the geoids of Earth "
+           "(EGM2008), the Moon (GRGM1200B) and Mars (GMM3), on log--log axes; "
+           "the dotted line marks the 1\\%% level. Earth and the Moon are both "
+           "referenced to $\\ell_{\\mathrm{ref}}=360$ and are directly comparable. "
+           "Mars uses a lower-degree model referenced to "
+           "$\\ell_{\\mathrm{ref}}=90$ and is therefore NOT comparable on "
+           "coefficient count with Earth or the Moon. Values from "
+           "\\texttt{results/planetary\\_curves.csv}. "
+           "[PALAASH: methodological point -- the decay slope (a local rate) and "
+           "the coefficient count at a fixed tolerance (a level-dependent "
+           "threshold) are distinct summaries: the Moon's geoid is steeper than "
+           "Earth's yet crosses 1\\% at a higher degree because its normalized "
+           "error exceeds Earth's at every degree 5--359.]")
+    return paths, cap
+
+
+# --------------------------------------------------------------------------- #
 # captions writer
 # --------------------------------------------------------------------------- #
 def write_captions(captions):
@@ -399,23 +593,104 @@ def write_captions(captions):
 
 
 # --------------------------------------------------------------------------- #
-# CLI entry point: figures.py --from-cache PATH
+# Aux-figure rendering (A/B/D) + copy into the manuscript figures dir
+# --------------------------------------------------------------------------- #
+_TEX_FIGDIR = os.path.join(C.ROOT, "geoid", "geoid_paper_arxiv_overleaf",
+                           "figures")
+
+
+def _copy_to_tex(paths):
+    """Copy rendered PDF(s) next to main.tex so \\includegraphics resolves."""
+    import shutil
+    if not os.path.isdir(_TEX_FIGDIR):
+        return
+    for p in paths:
+        if p.endswith(".pdf"):
+            shutil.copy(p, os.path.join(_TEX_FIGDIR, os.path.basename(p)))
+
+
+def render_aux_figures(results_dir=None, copy_tex=True):
+    """Render figures A/B/D purely from the results JSON/CSV files (no model
+    download, no SHCoeffs).  Each figure is skipped (with a message) if its
+    input file is missing, so this never breaks the core pipeline.  Returns the
+    list of (name, caption) pairs that were produced."""
+    if results_dir is None:
+        results_dir = C.DIR_RESULTS
+    plan = [
+        ("Figure A", "figA_codec_bits", figureA_codec,
+         ["water_fill.json", "codec_gap.json"]),
+        ("Figure B", "figB_radius", figureB_radius,
+         ["radius_compressibility.csv"]),
+        ("Figure D", "figD_planetary", figureD_planetary,
+         ["planetary_curves.csv"]),
+    ]
+    captions = []
+    for name, base, fn, inputs in plan:
+        missing = [f for f in inputs
+                   if not os.path.isfile(os.path.join(results_dir, f))]
+        if missing:
+            print("   - %s SKIP (missing %s -- run the producing script)"
+                  % (base, ", ".join(missing)))
+            continue
+        paths, cap = fn(results_dir)
+        if copy_tex:
+            _copy_to_tex(paths)
+        captions.append((name, cap))
+        print("   - %s PASS" % os.path.basename(paths[0]))
+    return captions
+
+
+def render_from_cache(cache_path, outdir=None):
+    """Render ALL figures with no data download: figures 1-5 from the pickled
+    results cache, figures A/B/D from the results JSON/CSV files."""
+    import pickle
+    if outdir is not None:
+        C.DIR_FIGURES = outdir
+    os.makedirs(C.DIR_FIGURES, exist_ok=True)
+    with open(cache_path, "rb") as fh:
+        cache = pickle.load(fh)
+    grav_stub = {
+        "map_degrees": cache["map_degrees"], "label": cache["grav_label"],
+        "lref": cache["grav_lref"], "map_lmax": cache["grav_map_lmax"],
+        "s": None,
+    }
+    rs = cache["results_stripped"]
+    caps = []
+    p, c = figure1_reconstructions(grav_stub, precomputed_maps=cache["fig1_maps"])
+    _copy_to_tex(p); caps.append(("Figure 1", c)); print("   -", os.path.basename(p[0]), "PASS")
+    p, c = figure2_error_curves(rs); _copy_to_tex(p); caps.append(("Figure 2", c)); print("   -", os.path.basename(p[0]), "PASS")
+    p, c = figure3_spectra(rs[0], rs[1]); _copy_to_tex(p); caps.append(("Figure 3", c)); print("   -", os.path.basename(p[0]), "PASS")
+    p, c = figure4_pareto(rs); _copy_to_tex(p); caps.append(("Figure 4", c)); print("   -", os.path.basename(p[0]), "PASS")
+    p, c = figure5_residual(rs[0], precomputed=cache["fig5_data"]); _copy_to_tex(p); caps.append(("Figure 5", c)); print("   -", os.path.basename(p[0]), "PASS")
+    caps += render_aux_figures()
+    write_captions(caps)
+    return caps
+
+
+# --------------------------------------------------------------------------- #
+# CLI entry point: figures.py --from-cache PATH   (figs 1-5 from pkl + A/B/D)
+#                  figures.py --aux-only          (only A/B/D from results files)
 # --------------------------------------------------------------------------- #
 def main():
     import argparse
-    import pickle
 
     p = argparse.ArgumentParser(
         description=(
-            "Render all 5 figures from a pre-computed results cache (.pkl) "
-            "produced by make_figures.py --save-cache. No data download required."
+            "Render figures with no data download. --from-cache renders all of "
+            "figures 1-5 (from a .pkl results cache) plus A/B/D (from results "
+            "JSON/CSV); --aux-only renders just A/B/D from the results files."
         )
     )
-    p.add_argument(
-        "--from-cache", required=True, metavar="PATH",
-        help="Path to the .pkl cache file written by make_figures.py --save-cache. "
-             "Cache files use Python pickle; load only caches you generated "
-             "yourself (do not load untrusted .pkl files).",
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument(
+        "--from-cache", metavar="PATH",
+        help="Path to the .pkl cache file written by make_figures.py "
+             "--save-cache. Cache files use Python pickle; load only caches you "
+             "generated yourself (do not load untrusted .pkl files).",
+    )
+    g.add_argument(
+        "--aux-only", action="store_true",
+        help="Render only figures A/B/D from results/*.json and results/*.csv.",
     )
     p.add_argument(
         "--outdir", default=C.DIR_FIGURES, metavar="PATH",
@@ -423,60 +698,15 @@ def main():
     )
     args = p.parse_args()
 
-    # ---- load cache ----------------------------------------------------------
-    print("Loading cache from %s ..." % args.from_cache)
-    with open(args.from_cache, "rb") as fh:
-        cache = pickle.load(fh)
-
-    results_stripped = cache["results_stripped"]
-    fig1_maps = cache["fig1_maps"]
-    fig5_data = cache["fig5_data"]
-
-    # Patch outdir into C so _save() writes to the right place.
     C.DIR_FIGURES = args.outdir
     os.makedirs(C.DIR_FIGURES, exist_ok=True)
 
-    # ---- figure 1 (uses precomputed maps) ------------------------------------
-    # Reconstruct a minimal grav dict for the caption generator.
-    grav_field_stub = {
-        "map_degrees": cache["map_degrees"],
-        "label": cache["grav_label"],
-        "lref": cache["grav_lref"],
-        "map_lmax": cache["grav_map_lmax"],
-        "s": None,  # not needed; precomputed_maps supplied
-    }
-    p1, cap1 = figure1_reconstructions(grav_field_stub,
-                                       precomputed_maps=fig1_maps)
-    print(p1[0], "PASS")
+    if args.aux_only:
+        render_aux_figures()
+        return 0
 
-    # ---- figures 2, 3, 4 (use results_stripped -- no SHCoeffs needed) --------
-    grav_res = results_stripped[0]
-    mag_res = results_stripped[1]
-
-    p2, cap2 = figure2_error_curves(results_stripped)
-    print(p2[0], "PASS")
-
-    p3, cap3 = figure3_spectra(grav_res, mag_res)
-    print(p3[0], "PASS")
-
-    p4, cap4 = figure4_pareto(results_stripped)
-    print(p4[0], "PASS")
-
-    # ---- figure 5 (uses precomputed residual map) ----------------------------
-    p5, cap5 = figure5_residual(grav_res, precomputed=fig5_data)
-    print(p5[0], "PASS")
-
-    # ---- captions ------------------------------------------------------------
-    captions = [
-        ("Figure 1", cap1),
-        ("Figure 2", cap2),
-        ("Figure 3", cap3),
-        ("Figure 4", cap4),
-        ("Figure 5", cap5),
-    ]
-    cap_path = write_captions(captions)
-    print(cap_path, "PASS")
-
+    print("Loading cache from %s ..." % args.from_cache)
+    render_from_cache(args.from_cache, outdir=args.outdir)
     return 0
 
 

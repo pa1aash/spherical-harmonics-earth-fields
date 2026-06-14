@@ -68,9 +68,10 @@ dipole-dominated outer-core field concentrates power at the lowest degrees and
 is intrinsically compact; crust-originated fields have near-white spectra and
 are least compressible. Spherical-harmonic degree truncation is
 coefficient-optimal for isotropic Sobolev classes by the Kolmogorov $n$-width
-argument, yet naive float32 storage sits approximately 11 times above the
+argument, yet naive float32 storage sits about \codecFloatOverFloor\ times above the
 rate-distortion floor at 1 per cent error---a gap that a water-fill-guided
-quantizer reduces to within a factor of 1.4. Results extend to Moon and Mars
+quantizer narrows to a factor of \codecGapGreedy\ (greedy quantizer) or
+\codecGapEntropy\ (with entropy coding of the quantized symbols). Results extend to Moon and Mars
 geoids, temporal IGRF epochs, and derived gravity functionals. Data, code, and
 all figures reproduce from a single pipeline command.
 \end{abstract}
@@ -334,7 +335,8 @@ crustal spectrum ($\alpha<1$) it does not apply.
   the gravity gradient and the disturbance/anomaly ($\alpha<1$) and the
   band-limited main field it is an effective or inapplicable index, as noted for
   the spectral fit in Methods. Values from \texttt{planetary.csv},
-  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}. The Earth geoid
+  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}; the planetary geoid
+  error curves are plotted in Figure~\ref{fig:planetary}. The Earth geoid
   row ($\hat p = -0.861$) uses the pyshtools round-trip path (Bruns correction
   with latitude-dependent $\gamma$); the Geoid $N$ functional row
   ($\hat p = -0.898$) uses the raw-Stokes path (fixed mean $\gamma$); the
@@ -362,6 +364,24 @@ crustal spectrum ($\alpha<1$) it does not apply.
     \bottomrule
   \end{tabular}
 \end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figD_planetary.pdf}
+  \caption{Exact relative $L^2(S^2)$ truncation error
+  $\eps(\lmax)=\big(\sum_{\ell>\lmax}\sigma_\ell^2/\sum_\ell\sigma_\ell^2\big)^{1/2}$
+  for the geoids of Earth (EGM2008), the Moon (GRGM1200B) and Mars (GMM3) on
+  log--log axes; the dotted line marks the 1 per cent level. Earth and the Moon
+  are both referenced to $\lref=360$ and are directly comparable. Mars uses a
+  lower-degree model referenced to $\lref=90$ and is therefore \emph{not}
+  comparable on coefficient count with Earth or the Moon. Values from
+  \texttt{planetary\_curves.csv}. [PALAASH: methodological point---the decay
+  slope (a local rate) and the coefficient count at a fixed tolerance (a
+  level-dependent threshold) are distinct summaries; the Moon's geoid is steeper
+  than Earth's yet crosses 1 per cent at a higher degree because its normalized
+  error exceeds Earth's at every degree 5--359.]}
+  \label{fig:planetary}
+\end{figure}
 
 \begin{figure}[!t]
   \centering
@@ -476,6 +496,29 @@ ranking: the deepest source produces the longest-wavelength, most compressible
 signal, while the shallowest source produces the shortest-wavelength, least
 compressible one.
 
+\rh{Compressibility with source depth.}
+Figure~\ref{fig:radius} reports the 1 per cent truncation degree and the decay
+slope of the IGRF-13 main field as it is analytically continued from Earth's
+surface to the core--mantle boundary. [PALAASH: interpretation of the
+depth--compressibility trend (downward continuation amplifies high degrees /
+whitens the spectrum) goes here; note the caveat in the caption.]
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figB_radius.pdf}
+  \caption{Compressibility of the IGRF-13 radial main field under analytic
+  downward continuation from Earth's surface ($a/r=1$) to the core--mantle
+  boundary ($a/r\approx1.83$, $r\approx3480$~km). Left axis (circles): the degree
+  $\ell_{1\%}$ at which the relative error reaches 1 per cent, rising from
+  $5.9$ at the surface to $13.0$ at the CMB. Right axis (squares): the log--log
+  decay slope $\hat p$, changing from $-2.92$ to $-0.43$. Values from
+  \texttt{radius\_compressibility.csv}. Caveat: this is the analytic continuation
+  of the degree-13 IGRF model, so the high-degree amplification acts on
+  coefficients near the model's noise floor; it is a property of the model field,
+  not a measurement at depth.}
+  \label{fig:radius}
+\end{figure}
+
 \rh{Fairness of the comparison.}
 Each field's error is measured against its own reference degree, so the absolute
 curves have different horizontal extents. The scale-free comparator is the
@@ -519,11 +562,34 @@ the coefficients as independent Gaussian sources with per-coefficient variance
 $\sigma_{\ell m}^2 = \sigma_\ell^2/(2\ell+1)$, the reverse water-fill
 construction~\citep{cover2006elements} gives the minimum achievable bits
 $B_{\rm WF}$ at the target distortion $D = \varepsilon^2 \lVert f \rVert^2$. At
-1 per cent error, float32 storage of the geoid coefficients uses approximately
-11 times more bits than $B_{\rm WF}$; a water-fill-guided quantizer reduces
-this gap to within a factor of 1.4. Bit efficiency therefore depends on the
+1 per cent error, float32 storage of the geoid coefficients uses about
+\codecFloatOverFloor\ times more bits than $B_{\rm WF}$; a water-fill-guided
+quantizer narrows this to a factor of \codecGapGreedy\ with a simple greedy
+quantizer and \codecGapEntropy\ with entropy coding of the quantized symbols
+(Figure~\ref{fig:codec}).
+Bit efficiency therefore depends on the
 codec, not on the choice of truncation degree, and improving it is fully
 compatible with the coefficient-optimal degree-truncation strategy.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figA_codec_bits.pdf}
+  \caption{Storage in bits versus target relative error $\eps$ (both axes
+  logarithmic; accuracy increases left to right) for the geoid, radial main
+  field, and crustal field. Each panel shows float32 coefficient storage, the
+  rate-distortion floor $B_{\mathrm{WF}}$ (reverse water-filling of independent
+  Gaussian coefficients), and two realized coders: a greedy scalar quantizer
+  ($B_{\mathrm{real}}$) and entropy coding of the quantized symbols
+  ($B_{\mathrm{entropy}}$). Values from \texttt{codec\_gap.json} and
+  \texttt{water\_fill.json}. For the geoid at $\eps=1$ per cent, float32 is
+  \codecFloatOverFloor\ times the floor, the greedy coder \codecGapGreedy\ times
+  and the entropy coder \codecGapEntropy\ times; per-field values at the four
+  error levels are plotted. Entropy values below~1 indicate the entropy of the
+  quantized symbols falls under the Gaussian rate-distortion bound.
+  [PALAASH: interpretation of the float32-above-floor gap and the residual
+  codec-above-floor gap.]}
+  \label{fig:codec}
+\end{figure}
 
 \rh{Global scope and localised alternatives.}
 The truncation studied here is a global operation: a single $\lmax$ applies

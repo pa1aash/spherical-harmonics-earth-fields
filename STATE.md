@@ -1,9 +1,63 @@
 # STATE.md — spherical-harmonics-earth-fields
 
-**Phase done:** preprint-final (all automated tasks complete; 5 manual steps remain)  
-**Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS · **Gate D:** NULL · **Final Gate:** PASS  
+**Phase done:** additions-v1 (data-grounded corrections + 3 figures; interpretive prose deferred to Palaash)  
+**Gate A:** PASS · **Gate B:** PASS · **Phase 2:** PASS · **Gate C:** PASS · **Gate D:** NULL · **Final Gate:** PASS · **Additions-v1 Gate:** PASS  
 **Venue decision:** EarthArXiv (preprint, preferred) + C&G (journal, deferred)  
-**Last updated:** 2026-06-11
+**Last updated:** 2026-06-14
+
+---
+
+## Additions-v1 result (data-first audit follow-through; tag `additions-v1`)
+
+Data-grounded corrections + additions from `AUDIT.md`. **No interpretive prose written** —
+all interpretation left as `[PALAASH: ...]` gaps in the new figure captions/run-ins; new
+captions are factual only.
+
+### Number audit + the fixed error
+- **`NUMBER_AUDIT.md`** added: every numerical claim in `main.tex` + `theoretical_framework.tex`
+  matched to its `results/` source.
+- **Codec "factor of 1.4" was WRONG → FIXED.** `codec_gap.json` (geoid@1%) gives greedy
+  `B_real/B_WF = 1.59` and entropy `B_entropy/B_WF = 1.23`, not 1.4. Replaced with macros
+  `\codecGapGreedy` (1.59), `\codecGapEntropy` (1.23), `\codecFloatOverFloor` (11.3) —
+  added to both `numbers.tex` copies and to the `_write_numbers_tex` generator
+  (`make_figures.py`). Fixed in `main.tex` (abstract + Discussion) and `main_casc.tex`.
+- **3 MISMATCH-FOR-REVIEW (NOT auto-edited; Palaash adjudicates):** (1) dipole "97 %" — data is
+  93.8 % (B_r) / 93.0 % (Lowes) at epoch 2020; 97 % = the 1900 epoch (Fig 3 caption +
+  `theoretical_framework.tex`); (2) geoid range "−111 to +95 m" — recompute −112.6/+100.9,
+  grid-dependent, not in results; (3) pure ℓ⁻⁶·⁸⁵ slope "−2.56" — recompute −3.28,
+  convention-dependent. Plus 3 NOT-IN-RESULTS verification micro-numbers (7e-13, 4e-7, 0.07).
+
+### New figures (CORE A/B + BREADTH D)
+- **Figure A** `figA_codec_bits.pdf` (Discussion, `fig:codec`): float32 / RD floor / greedy /
+  entropy bits per field across ε levels. From `codec_gap.json` + `water_fill.json`.
+- **Figure B** `figB_radius.pdf` (Discussion, `fig:radius`): ℓ@1% and slope vs a/r, surface→CMB,
+  with the model-continuation caveat. From `radius_compressibility.csv`.
+- **Figure D** `figD_planetary.pdf` (Results, `fig:planetary`): exact ε(L) Earth/Moon/Mars;
+  Earth+Moon comparable (ℓ_ref=360), Mars NOT comparable on coefficient count (ℓ_ref=90),
+  no "paradox" framing. From new `results/planetary_curves.csv` (verified vs the probe:
+  191.25/201.82/59.84 crossings).
+
+### Reproducibility
+- `planetary.py` emits `results/planetary_curves.csv`. `figures.py` gains `figureA/B/D_*`,
+  `render_aux_figures()`, `render_from_cache()`, and `--aux-only`. `make_figures.py` gains
+  `--from-cache` and renders A/B/D in the normal run. Makefile: `aux`, `figures-cache` targets.
+- `audit_planetary_probe.py` moved to `diagnostics/` (read-only; writes nothing to `results/`),
+  `export-ignore`d from published snapshots via `.gitattributes`.
+
+### 🚦 ADDITIONS-V1 GATE — ALL PASS
+| Check | Result |
+|---|---|
+| `make test` (139 tests) | **PASS** |
+| pdflatex 3×+bibtex: 0 errors, 0 undefined refs (18 pp) | **PASS** |
+| `NUMBER_AUDIT.md` complete; 1.4 fixed → `codec_gap.json`; others MATCH or flagged | **PASS** |
+| Banned-word grep = 0; new captions free of causal/superlative language | **PASS** |
+| Figures A/B/D referenced + rendered in PDF | **PASS** |
+| Figure D caption flags Mars ℓ_ref=90 caveat; no "paradox" | **PASS** |
+| Every new figure traces to its JSON/CSV source (named in caption) | **PASS** |
+
+### Deferred to Palaash (interpretive)
+- Fill the `[PALAASH: ...]` gaps in `fig:codec`, `fig:radius`, `fig:planetary`.
+- Adjudicate the 3 MISMATCH-FOR-REVIEW items in `NUMBER_AUDIT.md`.
 
 ---
 

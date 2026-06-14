@@ -92,9 +92,10 @@ dipole-dominated outer-core field concentrates power at the lowest degrees and
 is intrinsically compact; crust-originated fields have near-white spectra and
 are least compressible. Spherical-harmonic degree truncation is
 coefficient-optimal for isotropic Sobolev classes by the Kolmogorov $n$-width
-argument, yet naive float32 storage sits approximately 11 times above the
+argument, yet naive float32 storage sits about \codecFloatOverFloor\ times above the
 rate-distortion floor at 1 per cent error---a gap that a water-fill-guided
-quantizer reduces to within a factor of 1.4. Results extend to Moon and Mars
+quantizer narrows to a factor of \codecGapGreedy\ (greedy quantizer) or
+\codecGapEntropy\ (with entropy coding of the quantized symbols). Results extend to Moon and Mars
 geoids, temporal IGRF epochs, and derived gravity functionals. Data, code, and
 all figures reproduce from a single pipeline command.
 \end{abstract}
@@ -544,9 +545,11 @@ the coefficients as independent Gaussian sources with per-coefficient variance
 $\sigma_{\ell m}^2 = \sigma_\ell^2/(2\ell+1)$, the reverse water-fill
 construction~\citep{cover2006elements} gives the minimum achievable bits
 $B_{\rm WF}$ at the target distortion $D = \varepsilon^2 \lVert f \rVert^2$. At
-1 per cent error, float32 storage of the geoid coefficients uses approximately
-11 times more bits than $B_{\rm WF}$; a water-fill-guided quantizer reduces
-this gap to within a factor of 1.4. Bit efficiency therefore depends on the
+1 per cent error, float32 storage of the geoid coefficients uses about
+\codecFloatOverFloor\ times more bits than $B_{\rm WF}$; a water-fill-guided
+quantizer narrows this to a factor of \codecGapGreedy\ with a simple greedy
+quantizer and \codecGapEntropy\ with entropy coding of the quantized symbols.
+Bit efficiency therefore depends on the
 codec, not on the choice of truncation degree, and improving it is fully
 compatible with the coefficient-optimal degree-truncation strategy.
 

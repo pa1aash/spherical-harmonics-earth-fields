@@ -1,0 +1,5 @@
+# Files kept in the repository but EXCLUDED from published source snapshots
+# (`git archive` / source.tar.gz). These are internal diagnostics, not part of
+# the paper's reproducible pipeline.
+diagnostics/ export-ignore
+diagnostics/* export-ignore
