@@ -118,11 +118,14 @@ essentially best-$N$-term globally.
 
 \rh{Finite-band caveat for the main field.}
 The slope law \eqref{eq:slopelaw} is asymptotic. The IGRF-13 main field spans
-only $\ell=1,\dots,13$, with about $97\%$ of the radial-field power in the
+only $\ell=1,\dots,13$, with about $\dipoleFracTwentyTwenty\%$ of the
+radial-field power (degree-variance convention, epoch 2020.0) in the
 $\ell=1$ dipole~\citep{alken2021igrf13,backus1996}, so its empirical slope
-$\magSlope$ is not an asymptotic exponent. A pure $\ell^{-6.85}$ spectrum, the
-nominal slope-implied index, evaluated over $\ell=1,\dots,13$ yields a log--log
-error slope of only about $-2.56$, not $\magSlope$; the steeper measured value
+$\magSlope$ is not an asymptotic exponent. A pure degree-variance spectrum
+$\sigma_\ell^2\propto\ell^{-6.85}$ (the nominal slope-implied index
+$\alpha=1-2p$), evaluated by exact Parseval over $\ell=1,\dots,13$ and fitted
+over the same $\ell=1$--$12$ window used for the main field, yields a log--log
+error slope of only $\magFiniteBandSlope$, not $\magSlope$; the steeper measured value
 reflects dipole dominance within a $13$-degree band. Accordingly the main-field
 index $\alpha=\magAlpha$ and $s_*\approx 2.9$ are effective indices only, and
 $\magSlope$ is best read as a dipole-dominated summary statistic.

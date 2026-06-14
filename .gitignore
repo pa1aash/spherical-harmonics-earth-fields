@@ -23,6 +23,8 @@ data/*.log
 *.synctex.gz
 geoid/geoid_paper_arxiv_overleaf/*.log
 geoid/geoid_paper_arxiv_overleaf/main.pdf
+geoid/geoid_paper_arxiv_overleaf/main_casc.pdf
+geoid/geoid_paper_arxiv_overleaf/*.abs
 
 # ---- generated cache (reproducible from make_figures.py --save-cache) ----
 results/cache.pkl

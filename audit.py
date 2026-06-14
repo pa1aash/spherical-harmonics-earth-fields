@@ -298,6 +298,29 @@ def main():
         except Exception as exc:
             print("  NGDC-720 unavailable:", exc)
 
+    # ===================== verification artifact =====================
+    # Emit the independent cross-check numbers cited in the manuscript's
+    # Verification paragraph so each one traces to a committed file.
+    import json
+    import os
+    ver = {
+        "_description": ("Independent verification cross-checks recomputed from "
+                         "raw spherical-harmonic coefficients by audit.py. "
+                         "Estimators: R=raw-coefficient Parseval, G=GLQ field, "
+                         "S=equiangular grid with explicit sin(theta) weights."),
+        "magnetic_Br_spectrum_raw_vs_pysh_max_rel_diff":
+            report["magnetic"]["spec_rel"],
+        "gravity_glq_vs_sintheta_grid_max_abs_eps":
+            report["gravity"]["aw_agree"],
+        "gravity_unweighted_minus_weighted_max_abs_eps":
+            report["gravity"]["aw_effect"],
+        "gravity_eps_at_l100": report["gravity"]["eps100"],
+        "seed": C.RANDOM_SEED,
+    }
+    with open(os.path.join(C.DIR_RESULTS, "verification.json"), "w") as fh:
+        json.dump(ver, fh, indent=2)
+    print("\nWrote %s" % os.path.join(C.DIR_RESULTS, "verification.json"))
+
     # ===================== verdicts =====================
     print("\n" + "=" * 78)
     print("AUDIT VERDICTS")

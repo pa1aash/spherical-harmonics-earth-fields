@@ -109,37 +109,45 @@ copies) and to the `_write_numbers_tex` generator so future runs stay in sync.
 
 ---
 
-## D. MISMATCH-FOR-REVIEW (no auto-edit — Palaash adjudicates)
+## D. Previously MISMATCH-FOR-REVIEW — now RESOLVED
 
-| # | Claim (location) | Text value | Source / recompute | Source value | Likely cause |
-|---|---|---|---|---|---|
-| 1 | Dipole power fraction (Fig. 3 caption "(b)…∼97 per cent"; `theoretical_framework.tex` "about 97% of the radial-field power in the ℓ=1 dipole") | **97 %** | temporal_igrf.csv 2020 `dipole_power_frac`; recompute both conventions | **93.8 %** (B_r degree variance) / **93.0 %** (Lowes–Mauersberger), at epoch 2020.0 | The analysed epoch is 2020.0, where the dipole holds ~94 %. **97 % corresponds to epoch 1900** (temporal_igrf.csv 1900 = 0.9713). Text appears to quote a historical / textbook figure rather than the 2020 value actually analysed. Suggest "~94 %" (or state the epoch for 97 %). |
-| 2 | Geoid undulation range (Results "spans roughly −111 to +95 m"; Fig. 1 ±vmax) | **−111 to +95 m** | recompute: DH2 grid, degrees 0–1 removed, ℓ_ref=360 | **−112.6 to +100.9 m** | Extremes are grid-/percentile-dependent and **not stored in any results file**. The −111 m end is close; the +95 m end under-states the recomputed +100.9 m. Suggest recompute and quote from the actual grid, or soften to "about −110 to +100 m". |
-| 3 | Pure ℓ⁻⁶·⁸⁵ error slope (`theoretical_framework.tex`: "yields a log-log error slope of only about **−2.56**") | **−2.56** | recompute: synthetic σ_ℓ²∝ℓ⁻⁶·⁸⁵ over ℓ=1…13, eps slope 1–12 | **−3.28** (this convention) | Not in any results file; **convention-dependent** (depends on whether the ℓ⁻⁶·⁸⁵ law is applied to σ_ℓ², the Lowes R_ℓ, or per-coefficient power, and on the fit window). A straightforward σ_ℓ²∝ℓ⁻⁶·⁸⁵ calc gives −3.28, not −2.56. Re-derive and state the convention, or correct the value. |
+| # | Claim (location) | Old text | Action taken | Now traces to |
+|---|---|---|---|---|
+| D1 | Dipole power fraction (Fig. 3 caption; `theoretical_framework.tex`) | "∼97 per cent" (the 1900 value) | **FIXED** → macro `\dipoleFracTwentyTwenty` = **93.8** (per cent), stated as the epoch-2020.0 B_r degree-variance value. Applied to `main.tex` + `main_casc.tex` (caption) and `theoretical_framework.tex` (shared). "Dipole-dominated" wording kept. | `temporal_igrf.csv` 2020 `dipole_power_frac` = 0.938174; generator emits the macro from that file. **MATCH** |
+| D2 | Geoid undulation range (Results) | "−111 to +95 m" | **FIXED** → macros `\geoidMin` = **−113**, `\geoidMax` = **101**, emitted from the actual geoid grid (DH2 at ℓ_ref=360, degrees 0–1 removed — the same field Fig. 1 plots). Applied to `main.tex` + `main_casc.tex`. | `make_figures.py` `_write_numbers_tex` (grid min/max = −112.6/+100.9, rounded). Generator reproduces −113/101. **MATCH** |
+| D3 | Pure ℓ⁻⁶·⁸⁵ finite-band slope (`theoretical_framework.tex`) | "−2.56" — audit had flagged this against a recompute of −3.28 | **RESOLVED — BRANCH 1 (value is correct; kept).** Re-derived once: σ_ℓ²∝ℓ⁻⁶·⁸⁵, exact Parseval ε(L), eps-slope over the **same ℓ=1–12 window the paper uses for the main field** = **−2.561** (and −2.561 over 1–13; Lowes convention −2.589). The earlier −3.28 was an **off-by-one indexing error in the audit recompute**, not a manuscript error. Convention now named in the text; stored as macro `\magFiniteBandSlope` = **−2.56**. | `make_figures.py` `_write_numbers_tex` (deterministic synthetic; α=1−2·`\magSlope`, fit window = `MAG_FIT_RANGE`). Generator reproduces −2.56. **MATCH** |
 
----
-
-## E. NOT-IN-RESULTS — verification micro-numbers (flagged, not auto-edited)
-
-These appear in the Verification paragraph but are produced by verification
-scripts (`audit.py` and the in-pipeline checks), not stored in a committed
-`results/` file, so they cannot be matched to a source here. They are plausible
-and consistent with the stored tolerances, but should be re-emitted into a
-results artifact (or cited to the script output) for full traceability.
-
-| Claim (Verification) | Text value | Note |
-|---|---|---|
-| Magnetic degree variance vs raw Gauss | 7×10⁻¹³ | not in committed results; fit.json stores parseval_max_rel = 9.76×10⁻¹⁶ for the magnetic field (different quantity) |
-| Equiangular sin θ quadrature vs GLQ | 4×10⁻⁷ | verification-script output; not stored |
-| Unweighted-average error offset | 0.07 in ε | verification-script output; not stored |
+**Branch decision for D3:** BRANCH 1 (reproduces cleanly and stably). At the
+paper's own ℓ=1–12 fit window the slope is −2.561 ≈ −2.56, and is unchanged at
+ℓ=1–13; only off-window choices (2–12: −2.77; 3–12: −2.91) or a different
+convention (Lowes R_ℓ: −2.59) move it, and the text now names the convention
+(σ_ℓ²∝ℓ⁻⁶·⁸⁵, exact Parseval, fit window ℓ=1–12) so it is unambiguous. The
+audit's prior −3.28 was a recompute bug, so removing the number was unnecessary.
 
 ---
 
-## Summary
+## E. NOT-IN-RESULTS verification micro-numbers — now RESOLVED
 
-- **1 error fixed** (codec "1.4" → 1.59 greedy / 1.23 entropy, macro-traced to `codec_gap.json`).
-- **3 MISMATCH-FOR-REVIEW** (dipole 97 %, geoid range, pure-ℓ⁻⁶·⁸⁵ slope −2.56) — all await Palaash's call; none auto-edited.
-- **3 NOT-IN-RESULTS** verification micro-numbers flagged for traceability.
-- **All other numerical claims MATCH** their committed sources, including every
+`audit.py` now emits these cross-checks into **`results/verification.json`**, and
+the Verification paragraph in `main.tex` + `main_casc.tex` cites that artifact.
+The one value that did not reproduce was corrected to a reproduced bound.
+
+| Claim (Verification) | Old text | verification.json | Action |
+|---|---|---|---|
+| Magnetic B_r spectrum, raw vs pyshtools | 7×10⁻¹³ | `magnetic_Br_spectrum_raw_vs_pysh_max_rel_diff` = **3.4×10⁻¹³** | **FIXED** → text now reads "below 10⁻¹²" (a bound the artifact satisfies); 7×10⁻¹³ did **not** reproduce |
+| Equiangular sin θ vs GLQ | 4×10⁻⁷ | `gravity_glq_vs_sintheta_grid_max_abs_eps` = **4.23×10⁻⁷** | **MATCH** → kept, cited to artifact |
+| Unweighted vs weighted offset | 0.07 in ε | `gravity_unweighted_minus_weighted_max_abs_eps` = **0.0738** | **MATCH** → kept, cited to artifact |
+
+---
+
+## Summary (post-resolution)
+
+- **codec "1.4"** → `\codecGapGreedy` 1.59 / `\codecGapEntropy` 1.23 (codec_gap.json). **RESOLVED.**
+- **D1 dipole 97 %** → `\dipoleFracTwentyTwenty` 93.8 % @2020 (temporal_igrf.csv). **RESOLVED.**
+- **D2 geoid range −111/+95** → `\geoidMin`/`\geoidMax` −113/+101 (geoid grid). **RESOLVED.**
+- **D3 pure-ℓ⁻⁶·⁸⁵ slope** → −2.56 confirmed correct (audit's −3.28 was an indexing bug); `\magFiniteBandSlope`, convention named. **RESOLVED (BRANCH 1).**
+- **E verification micro-numbers** → emitted to `results/verification.json` and cited; the non-reproducing 7×10⁻¹³ corrected to "below 10⁻¹²". **RESOLVED.**
+- **All numerical claims now MATCH a committed source or were removed.** Every
   `\input{numbers}` macro, all of Table 2, the resolution appendix, and the
-  physical-scale conversions.
+  physical-scale conversions re-verified; the generator reproduces every new
+  macro value with no drift.

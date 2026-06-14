@@ -237,7 +237,7 @@ the results are reproducible.
 Figure~\ref{fig:recon} shows the EGM2008 geoid reconstructed at four truncation
 degrees. At $\lmax=10$ only continental-scale undulations are present;
 successively higher degrees add progressively finer structure, and the field
-spans roughly $-111$ to $+95$~m once expressed relative to the ellipsoid.
+spans roughly $\geoidMin$ to $+\geoidMax$~m once expressed relative to the ellipsoid.
 
 \begin{figure}[!t]
   \centering
@@ -265,7 +265,8 @@ anticipate the contrasting error decay below.
   \caption{Degree-variance power spectra on log--log axes. (a) EGM2008 geoid
   degree variance (m$^2$): slowly declining, with the Kaula power-law decay
   shown for reference. (b) IGRF-13 Lowes--Mauersberger spectrum $R_\ell$
-  (nT$^2$): the $\ell=1$ dipole holds $\sim$97 per cent of the power and the
+  (nT$^2$): the $\ell=1$ dipole holds about \dipoleFracTwentyTwenty\ per cent of
+  the radial-field power at epoch 2020.0 and the
   spectrum drops steeply to degree~13. The contrast in spectral slope between
   (a) and (b) directly predicts the 3.4-fold difference in error-curve slope
   and the \compressionRatio-fold difference in coefficient count at matched
@@ -443,10 +444,11 @@ The grid-based error and the analytic Parseval prediction
 for every field. The Gauss--Legendre weights integrate the sphere to $4\pi$ with an
 error of about $9\times10^{-15}$. For the magnetic main field the degree
 variance recomputed directly from the raw Gauss coefficients matches the gridded
-field to a relative difference of $7\times10^{-13}$. The independent equiangular
+field to a relative difference below $10^{-12}$. The independent equiangular
 $\sin\theta$ quadrature reproduces the Gauss--Legendre error to
 $4\times10^{-7}$, whereas the deliberately unweighted average differs by $0.07$
-in $\eps$, confirming that the area weighting is both correct and necessary. The
+in $\eps$, confirming that the area weighting is both correct and necessary
+(these cross-checks are recorded in \texttt{results/verification.json}). The
 error curve is monotonically non-increasing for every field, and the threshold
 degrees are correctly ordered. As a sensitivity note, the geoid 1 percent
 threshold depends on the treatment of the degree-2 term: with the standard

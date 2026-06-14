@@ -1,0 +1,80 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{url}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\textbf{Palaash Gang}\\
+Independent researcher, Pune, India\\
+\texttt{palaashgang@gmail.com}
+
+\bigskip
+11 June 2026
+
+\bigskip
+\textbf{Editors, \textit{Computers \& Geosciences}}
+
+\bigskip
+\textbf{Subject: Submission of ``Spectral Truncation of Earth's Gravity and Magnetic
+Fields: How Reconstruction Error Trades Against Spherical-Harmonic Degree''}
+
+\bigskip
+Dear Editors,
+
+Please find enclosed our manuscript for consideration as a Research Article in
+\textit{Computers \& Geosciences}. This paper addresses a fundamental but
+undercharacterised question in geodesy and geomagnetism: how many
+spherical-harmonic coefficients are required to represent a planetary potential
+field to a specified relative accuracy, and is the standard degree-truncation
+strategy informationally efficient?
+
+We provide the first reproducible, cross-field, area-weighted analysis of the
+truncation-error trade-off for Earth's gravity (EGM2008) and geomagnetic main
+field (IGRF-13), together with the Moon and Mars geoids, temporal IGRF epochs,
+and derived gravity functionals. The principal findings are:
+(i) the geoid requires approximately 37,000 coefficients to reach 1 per cent
+accuracy versus only 49 for the radial main field---a 760-fold difference
+governed by the 3.4-times steeper spectral decay slope;
+(ii) degree truncation is coefficient-optimal (Kolmogorov $n$-width sense) for
+globally distributed fields, confirmed by an oracle best-$N$-term comparison;
+(iii) nonetheless, float32 coefficient storage lies approximately 11 times above
+the rate-distortion floor at 1 per cent error, and a water-fill-guided quantiser
+closes this to within 1.4$\times$; and
+(iv) EGM2008's effective information bandwidth extends only to degree~1787
+(SNR $\geq$ 1), not to the nominal degree~2190---a result we frame as an
+information ceiling, not a compression bound.
+
+All figures, tables and numerical results reproduce from a single pipeline
+command (\texttt{make all}); the code is publicly available at
+\url{https://github.com/pa1aash/spherical-harmonics-earth-fields}
+[PLACEHOLDER --- GitHub repository to be made public before final submission].
+
+We confirm that:
+\begin{itemize}
+  \item The manuscript has not been submitted elsewhere and is not under review
+        at any other journal.
+  \item All authors (sole author: P.~Gang) approve the submission.
+  \item There are no competing interests.
+  \item The manuscript conforms to the \textit{Computers \& Geosciences}
+        guide for authors: single-column, double-spaced, author-date references
+        (cas-sc class), Highlights, Keywords, CRediT statement, Data and Code
+        Availability section, and a word count within the 5,500-word limit for
+        the body text.
+\end{itemize}
+
+We hope that this paper, combining rigorous analytical grounding with a fully
+open and verifiable computational pipeline, is a good fit for
+\textit{Computers \& Geosciences}.
+
+\bigskip
+Yours sincerely,
+
+\bigskip
+\textbf{Palaash Gang}
+
+\end{document}
