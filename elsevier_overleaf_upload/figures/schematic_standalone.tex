@@ -1,0 +1,18 @@
+% figures/schematic_standalone.tex
+% Standalone preview wrapper for schematic.tex.
+% Compile from the figures/ directory:  pdflatex schematic_standalone.tex
+% (produces schematic_standalone.pdf so the schematic can be iterated on
+%  without recompiling the whole manuscript). Not part of the submission.
+%
+% Uses a plain article page (no 'standalone' class dependency) with tight
+% margins so the diagram is easy to inspect on its own.
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=8mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\pagestyle{empty}
+\begin{document}
+\centering
+\input{schematic}
+\end{document}

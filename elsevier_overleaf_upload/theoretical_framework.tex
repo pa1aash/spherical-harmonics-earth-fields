@@ -1,0 +1,138 @@
+\section{Theoretical Framework}
+\noindent A real, square-integrable function $f$ on the unit sphere expands in
+$4\pi$-normalised real spherical harmonics,
+$$f(\theta,\phi) = \sum_{\ell\ge 0}\sum_{m=-\ell}^{\ell} c_{\ell m}\,
+Y_{\ell m}(\theta,\phi)$$~\citep{wieczorek2018shtools}, where the degree $\ell$
+sets the spatial scale, resolving features of angular size roughly
+$180^\circ/\ell$. The truncation operator $S_{\lmax}$ keeps only the terms with
+$\ell\le\lmax$, and we measure reconstruction quality by the area-weighted
+relative $L^2$ error $$\eps(\lmax) = \lVert f - S_{\lmax} f \rVert /
+\lVert f \rVert.$$ Orthonormality of the harmonics (Parseval's relation) gives
+$$\lVert f \rVert^2 = 4\pi \sum_\ell \sigma_\ell^2, \quad \text{with per-degree variance} \quad \sigma_\ell^2 = \sum_m c_{\ell m}^2,$$ and because truncation removes whole
+degrees the error has the exact closed form
+\begin{equation}
+  \eps^2(\lmax) =
+  \frac{\sum_{\ell>\lmax}\sigma_\ell^2}{\sum_{\ell}\sigma_\ell^2}.
+  \label{eq:parseval}
+\end{equation} Throughout we adopt the convention $\sigma_\ell^2 = \sum_m c_{\ell m}^2,$ the
+per-degree power summed over order $m$. The recovered spectral index is
+convention-dependent: a per-coefficient normalisation
+$\sigma_\ell^2/(2\ell+1)$, or the Lowes--Mauersberger $(\ell+1)$ factor
+appropriate to the radial field, shifts the index by
+one~\citep{backus1996,lowes1966,mauersberger1956,maus2008}. The results that
+follow are standard facts from approximation theory and harmonic analysis on
+the sphere; we invoke them only to interpret the empirical decay measured
+below, not as new theorems.
+
+\rh{Spectral decay and the truncation-error slope.}
+Model the tail of the degree-variance spectrum as a power law
+$\sigma_\ell^2 = C\,\ell^{-\alpha}$ with $\alpha>1$, so that the total power is
+finite; this is the standard Kaula-type description of geophysical
+spectra~\citep{kaula1966,kaula1963,rapp1989}. By the Euler--Maclaurin summation
+formula, the discarded power $T(\lmax)=\sum_{\ell>\lmax} C\,\ell^{-\alpha}$ has
+the asymptotic expansion, with $N=\lmax+1$,
+\begin{equation}
+  T(\lmax) = \frac{C\,N^{1-\alpha}}{\alpha-1}
+  + \frac{C}{2}\,N^{-\alpha} + O\!\big(N^{-\alpha-1}\big),
+\end{equation}
+whose leading term is $C(\alpha-1)^{-1}\lmax^{1-\alpha}$. Combining this with
+\eqref{eq:parseval} yields
+\begin{equation}
+  \eps(\lmax) \sim K\,\lmax^{(1-\alpha)/2},
+  \qquad
+  K = \sqrt{\frac{C}{S(\alpha-1)}},
+  \quad S=\sum_\ell \sigma_\ell^2,
+  \label{eq:slopelaw}
+\end{equation}
+so the log--log slope is $p=(1-\alpha)/2$, equivalently $\alpha = 1-2p$. This is
+the large-$\lmax$ \emph{asymptotic} slope; a slope fitted over a finite degree
+window is a tail-weighted average and can differ slightly from $(1-\alpha)/2$
+even for a pure power law. As a numeric corollary, the measured geoid slope
+$\gravSlope$ implies $\alpha = 1-2p \approx 2.72$, whereas a direct weighted fit
+of the degree-variance spectrum gives $\alpha = \gravAlpha$; the roughly $4\%$
+gap reflects the geoid's mild departure from a single power law, since Kaula's
+rule is only approximate~\citep{rapp1989}, and is not an inconsistency. We
+verified that the Euler--Maclaurin tail reproduces the exact tail sum to better
+than $10^{-9}$ at $\lmax=100$.
+
+\rh{Sobolev regularity of the field.}
+The natural smoothness scale is the Sobolev space $H^s(S^2)$ defined through the
+Laplace--Beltrami operator, whose eigenvalue on degree $\ell$ is $\ell(\ell+1)$:
+one has $f\in H^s(S^2)$ if and only if
+$$\lVert f \rVert_{H^s}^2 = \sum_\ell \big(1+\ell(\ell+1)\big)^s \sigma_\ell^2 <
+\infty$$~\citep{atkinson2012spherical,daixu2013}. Since
+$\big(1+\ell(\ell+1)\big)^s \sim \ell^{2s}$, with $\sigma_\ell^2\sim\ell^{-\alpha}$
+the summand behaves as $\ell^{2s-\alpha}$, which is summable if and only if
+$2s-\alpha<-1$, that is for every $s<s_*$ with the critical index
+\begin{equation}
+  s_* = \frac{\alpha-1}{2} = -p.
+  \label{eq:sstar}
+\end{equation}
+Membership holds for every $s<s_*$, and $s_*$ is the supremum rather than an
+attained value. The Sobolev embedding $H^s(S^2)\hookrightarrow C^k$ for $s>k+1$
+then ties this index to pointwise differentiability and to the spatial roughness
+of the discarded residual. The truncation decay rate and the Sobolev smoothness
+index are therefore the same quantity, up to estimator scatter between the
+slope-based and spectrum-based estimates: for the geoid $s_*\approx 0.9$
+($0.86$ from $-p$, $0.92$ from $\alpha=\gravAlpha$).
+
+\rh{Coefficient optimality (Kolmogorov $n$-width).}
+For the Sobolev unit ball $B^s = \{\,f : \lVert f \rVert_{H^s(S^2)} \le 1\,\}$,
+classical $n$-width theory gives the $L^2$ Kolmogorov $n$-width
+\begin{equation}
+  d_n(B^s,L^2) =
+  \inf_{\dim V_n = n}\ \sup_{f\in B^s}\ \inf_{g\in V_n}
+  \lVert f-g \rVert_{L^2},
+\end{equation}
+which for the two-dimensional sphere decays as $d_n \sim
+n^{-s/2}$~\citep{pinkus1985,kamzolov1982}. The harmonic subspace
+$\Pi_L = \mathrm{span}\{Y_{\ell m} : \ell\le L\}$ of dimension $n=(L+1)^2$
+attains this rate, since $$\sup_{f\in B^s}\lVert f - S_L f \rVert_{L^2} \sim
+L^{-s} = n^{-s/2}.$$ Hence, for the isotropic Sobolev class, spherical-harmonic
+degree truncation is rate-optimal among all $n$-dimensional linear
+approximations (coefficient-efficiency $\eta_{\mathrm{coeff}}=1$ in the order
+sense); this is a worst-case statement over the isotropic ball, and localised or
+anisotropic signals can do better in other bases. The result is consistent with
+the slope law: with $n=(L+1)^2$ one has $\eps\sim L^{-s_*}=n^{-s_*/2}$, so the
+error-versus-coefficient-count curve tracks the $n$-width at $s=s_*$. We note
+that the Cram\'er--Rao bound is the wrong object here: it limits the variance of
+an unbiased estimator from noisy data through the Fisher information, whereas the
+present statement is a deterministic, noise-free best-approximation result, and
+coefficient noise is treated separately.
+
+\rh{Best-$N$-term approximation.}
+In an orthonormal basis the best $N$-term $L^2$ approximation keeps the $N$
+coefficients of largest magnitude, the diagonal case of the
+Eckart--Young/Mirsky low-rank approximation
+theorem~\citep{eckart1936,mirsky1960}. Degree truncation, with $N=(L+1)^2$,
+coincides with best-$N$-term whenever the per-coefficient power
+$\sigma_\ell^2/(2\ell+1)$ is non-increasing in $\ell$. For
+$\sigma_\ell^2\sim\ell^{-\alpha}$ this per-coefficient power scales as
+$\ell^{-\alpha-1}$ and is non-increasing for all $\alpha>-1$, hence for every
+field considered here. Spherical-harmonic degree truncation is therefore
+essentially best-$N$-term globally.
+
+\rh{Finite-band caveat for the main field.}
+The slope law \eqref{eq:slopelaw} is asymptotic. The IGRF-13 main field spans
+only $\ell=1,\dots,13$, with about $\dipoleFracTwentyTwenty\%$ of the
+radial-field power (degree-variance convention, epoch 2020.0) in the
+$\ell=1$ dipole~\citep{alken2021igrf13,backus1996}, so its empirical slope
+$\magSlope$ is not an asymptotic exponent. A pure degree-variance spectrum
+$\sigma_\ell^2\propto\ell^{-6.85}$ (the nominal slope-implied index
+$\alpha=1-2p$), evaluated by exact Parseval over $\ell=1,\dots,13$ and fitted
+over the same $\ell=1$--$12$ window used for the main field, yields a log--log
+error slope of only $\magFiniteBandSlope$, not $\magSlope$; the steeper measured value
+reflects dipole dominance within a $13$-degree band. Accordingly the main-field
+index $\alpha=\magAlpha$ and $s_*\approx 2.9$ are effective indices only, and
+$\magSlope$ is best read as a dipole-dominated summary statistic.
+
+\rh{Kaula departure and the crustal field.}
+Under the per-degree convention, Kaula's rule corresponds to $\alpha=3$
+(slope $p=-1$); the observed geoid slope $\gravSlope$ is mildly shallower,
+consistent with the decay measured by Rapp~\citep{rapp1989}. The crustal field
+falls outside this framework: its measured slope $\lithSlope$ would imply
+$\alpha\approx 1.5$, but a direct spectral fit gives $\alpha=\lithAlpha$, and the
+two diverge sharply because the lithospheric spectrum is nearly white and
+band-limited~\citep{maus2008,maus2010ngdc720}. For this field we report the
+measured decay slope alone and assign no spectral index $\alpha$ and no Sobolev
+index.

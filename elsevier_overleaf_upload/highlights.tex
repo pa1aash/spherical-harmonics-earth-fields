@@ -1,0 +1,36 @@
+% highlights.tex -- standalone Highlights document for the submission package.
+% (Also embedded inline in main_casc.tex via the cas-sc \begin{highlights} env.)
+% Compile:  pdflatex highlights.tex
+%
+% Computers & Geosciences requires 3-5 bullets. Each bullet below is <= 85
+% characters including spaces (verified). NOTE: Elsevier's submission form
+% enforces the live per-journal character cap -- re-check each bullet against
+% the portal's counter when you upload.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\large\textbf{Highlights}}\\[2pt]
+{\itshape A Reproducible Framework for the Compressibility of Truncated
+Spherical-harmonic Planetary Potential-field Models}\\[2pt]
+Palaash Gang, Aaren Bhandari, Kianu Anggun
+\end{center}
+
+\bigskip
+
+\begin{itemize}
+  \item Reproducible framework quantifies spherical-harmonic truncation of planetary fields
+  \item Radial main field reaches 1\% error with 49 coefficients; geoid needs $\sim$37,000
+  \item Compressibility tracks source depth and spectral slope across gravity and magnetism
+  \item Degree truncation is coefficient-optimal (Kolmogorov $n$-width) for global fields
+  \item float32 storage sits 11.3$\times$ above rate-distortion floor; water-fill closes to 1.2$\times$
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,94 @@
+{
+  "seed": 20240606,
+  "method": "deterministic; PRIMARY decay exponent = directly-measured eps-curve log-log slope with a delete-one-degree jackknife SE. Companion: weighted-least-squares spectral index alpha (sigma_l^2 ~ l^-alpha, weights (2l+1)/2), with p=(1-alpha)/2 reported as the asymptotic prediction (valid alpha>1; effective index for the band-limited magnetic field; inapplicable to the near-white crustal field). No bootstrap.",
+  "versions": {
+    "python": "3.13.12",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.8",
+    "pandas": "3.0.2",
+    "pyshtools": "4.14.1",
+    "boule": "v0.6.0",
+    "cartopy": "0.25.0"
+  },
+  "fields": {
+    "gravity": {
+      "label": "Gravity (EGM2008 geoid)",
+      "units": "m",
+      "l_ref": 360,
+      "decay_exponent": -0.8607195833420695,
+      "decay_exponent_jackknife_se": 0.03336339274970859,
+      "decay_exponent_r2": 0.9687578792020344,
+      "intercept_log10": 0.0050682656926937485,
+      "spectrum_alpha": 2.838844377409871,
+      "spectrum_alpha_se": 0.026600837170356,
+      "spectrum_alpha_se_model": 0.021653342599465036,
+      "spectrum_reduced_chi2": 1.509178865890672,
+      "spectrum_r2": 0.9747521922296298,
+      "spectrum_p_asymptotic": -0.9194221887049354,
+      "spectrum_p_asymptotic_se": 0.013300418585178,
+      "fit_range": [
+        4,
+        300
+      ],
+      "parseval_max_rel_error": 7.216825377026119e-16,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 1.0658141036401503e-14,
+      "quadrature_parseval_rel_error": 3.066550540648325e-15,
+      "provenance": "EGM2008 (Pavlis et al. 2012), tide-free, via pyshtools.datasets.Earth.EGM2008 -> ICGEM. Derived field: geoid undulation N relative to the WGS84 normal ellipsoid (boule.WGS84), first-order Bruns; degrees 0 and 1 removed; reference degree l_ref=360."
+    },
+    "magnetic": {
+      "label": "Magnetic (IGRF-13 $B_r$)",
+      "units": "nT",
+      "l_ref": 13,
+      "decay_exponent": -2.9238114274849263,
+      "decay_exponent_jackknife_se": 0.7236869389394968,
+      "decay_exponent_r2": 0.9077533966328856,
+      "intercept_log10": -0.03665775195317008,
+      "spectrum_alpha": 7.508708080358404,
+      "spectrum_alpha_se": 0.6466606610207557,
+      "spectrum_alpha_se_model": 0.48986126552272075,
+      "spectrum_reduced_chi2": 1.742636007465693,
+      "spectrum_r2": 0.93095220297553,
+      "spectrum_p_asymptotic": -3.254354040179202,
+      "spectrum_p_asymptotic_se": 0.32333033051037785,
+      "fit_range": [
+        1,
+        12
+      ],
+      "parseval_max_rel_error": 7.804785833682642e-16,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 8.881784197001252e-15,
+      "quadrature_parseval_rel_error": 1.322368367860247e-15,
+      "provenance": "IGRF-13 (Alken et al. 2021) epoch 2020.0, via pyshtools.datasets.Earth.IGRF_13 -> NOAA NCEI. Derived field: radial component B_r at Earth's surface (r0 = 6371.2 km); all degrees 1..13 retained."
+    },
+    "lithospheric": {
+      "label": "Magnetic crustal (NGDC-720 $B_r$)",
+      "units": "nT",
+      "l_ref": 133,
+      "decay_exponent": -0.2476165414560731,
+      "decay_exponent_jackknife_se": 0.03707004353329405,
+      "decay_exponent_r2": 0.8088697490523908,
+      "intercept_log10": 0.33694058679590444,
+      "spectrum_alpha": -0.4550496451464454,
+      "spectrum_alpha_se": 0.042326127997658364,
+      "spectrum_alpha_se_model": 0.07145489657977461,
+      "spectrum_reduced_chi2": 0.3508755383052955,
+      "spectrum_r2": 0.5541380321485382,
+      "spectrum_p_asymptotic": 0.7275248225732227,
+      "spectrum_p_asymptotic_se": 0.021163063998829182,
+      "fit_range": [
+        16,
+        110
+      ],
+      "parseval_max_rel_error": 1.1469052902443246e-16,
+      "parseval_pass": true,
+      "monotonic": true,
+      "quadrature_area_error": 1.7763568394002505e-14,
+      "quadrature_parseval_rel_error": 3.1726054831624634e-15,
+      "provenance": "NGDC-720 V3 (Maus 2010) lithospheric model, via pyshtools.datasets.Earth.NGDC_720_V3 -> NOAA NCEI. Derived field: crustal B_r at Earth's surface; degrees 16..133 (degrees <16 are zero by construction). SECONDARY/optional curve."
+    }
+  }
+}

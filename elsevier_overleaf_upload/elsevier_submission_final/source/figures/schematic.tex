@@ -1,0 +1,82 @@
+% figures/schematic.tex
+% Pure-TikZ workflow schematic of the reproducible compressibility pipeline.
+% Authored/directed vector artwork (no raster or AI-generated images).
+% \input{} into main_casc.tex inside a figure environment; preview standalone
+% via figures/schematic_standalone.tex.
+%
+% Requires (loaded in main_casc.tex preamble):
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+%
+% Every label uses terminology that appears verbatim in the manuscript text.
+
+\definecolor{casblue}{HTML}{1F4E79}   % deep blue  (primary accent)
+\definecolor{caslight}{HTML}{DCE6F1}  % light blue (stage fill)
+\definecolor{casamber}{HTML}{B0560E}  % muted amber (verification accent)
+\definecolor{casamberbg}{HTML}{FBE7D6}% light amber (verification fill)
+\definecolor{casgrey}{HTML}{5A5A5A}   % arrow / rule grey
+
+\begin{tikzpicture}[
+  every node/.style={transform shape},
+  stage/.style={
+    rectangle, rounded corners=2pt, draw=casblue, line width=0.7pt,
+    fill=caslight, align=center, text width=38mm, minimum height=19mm,
+    inner sep=4pt, font=\footnotesize,
+    execute at begin node={\linespread{1}\selectfont
+      \hyphenpenalty=10000\exhyphenpenalty=10000}},
+  terminal/.style={
+    stage, fill=casblue, text=white, draw=casblue},
+  check/.style={
+    rectangle, rounded corners=2pt, draw=casamber, line width=0.7pt,
+    fill=casamberbg, align=center, text width=35mm, minimum height=13mm,
+    inner sep=4pt, font=\scriptsize,
+    execute at begin node={\linespread{1}\selectfont}},
+  num/.style={
+    circle, draw=casblue, fill=white, line width=0.6pt, text=casblue,
+    inner sep=0pt, minimum size=4.6mm, font=\scriptsize\bfseries},
+  flow/.style={-{Stealth[length=2.4mm,width=2mm]}, casgrey, line width=0.9pt},
+  dcheck/.style={dashed, casamber, line width=0.7pt},
+  node distance=13mm and 12mm,
+]
+
+% ---- Top row (left to right): models -> synthesis -> truncation ----
+\node[stage] (n1) {\textbf{Planetary field models}\\[1pt]
+  EGM2008 gravity, IGRF-13 $B_r$, NGDC-720 crustal; Moon \& Mars geoids
+  \\[1pt]\textit{via} \texttt{pyshtools}};
+\node[stage, right=of n1] (n2) {\textbf{Field synthesis}\\[1pt]
+  geoid by first-order Bruns; $B_r$ at reference radius;
+  degrees 0--1 removed};
+\node[stage, right=of n2] (n3) {\textbf{Degree truncation} $S_{\ell_{\max}}$\\[1pt]
+  sweep $\ell_{\max}$; expand on a common Gauss--Legendre grid};
+
+% ---- Bottom row (right to left): error -> summary -> outputs ----
+\node[stage, below=of n3] (n4) {\textbf{Area-weighted $L^2$ error}\\[2pt]
+  $\varepsilon(\ell_{\max})=\dfrac{\lVert f-S_{\ell_{\max}}f\rVert}{\lVert f\rVert}$};
+\node[stage, below=of n2] (n5) {\textbf{Decay summary \& bounds}\\[1pt]
+  log--log slope $\pm$ jackknife SE; 1\% thresholds; Kolmogorov $n$-width;
+  water-fill RD floor};
+\node[terminal, below=of n1] (n6) {\textbf{Reproducible outputs}\\[1pt]
+  error curves, power spectra, compression Pareto, codec gap
+  \\[1pt]one command: \texttt{make all}};
+
+% ---- Verification callout under the error stage ----
+\node[check, below=8mm of n4] (chk) {\textbf{Parseval check}\\[1pt]
+  area-weighted error vs.\ degree-variance identity; agreement $<10^{-13}$};
+
+% ---- Stage numbers (badges perched just above each box's top-left corner) ----
+\node[num] at ([shift={(3mm,2.3mm)}]n1.north west) {1};
+\node[num] at ([shift={(3mm,2.3mm)}]n2.north west) {2};
+\node[num] at ([shift={(3mm,2.3mm)}]n3.north west) {3};
+\node[num] at ([shift={(3mm,2.3mm)}]n4.north west) {4};
+\node[num] at ([shift={(3mm,2.3mm)}]n5.north west) {5};
+\node[num] at ([shift={(3mm,2.3mm)}]n6.north west) {6};
+
+% ---- Flow arrows ----
+\draw[flow] (n1) -- (n2);
+\draw[flow] (n2) -- (n3);
+\draw[flow] (n3) -- (n4);         % turn down the right side
+\draw[flow] (n4) -- (n5);
+\draw[flow] (n5) -- (n6);
+\draw[dcheck] (n4) -- (chk);      % verification tie-back
+
+\end{tikzpicture}

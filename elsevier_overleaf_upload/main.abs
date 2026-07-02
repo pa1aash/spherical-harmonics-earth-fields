@@ -1,0 +1,13 @@
+ Spherical-harmonic degree truncation is the ubiquitous method for representing planetary potential fields, inherently acting as lossy data compression. Despite its universal use, a common, rigorously verified cross-field comparison of truncation efficiency has not been reported. How many coefficients guarantee a specific relative accuracy, and is this truncation information-theoretically optimal? We address these questions by establishing a reproducible computational framework to quantify the compressibility of Earth's gravity and magnetic fields.
+
+\medskip
+\noindent
+Utilizing EGM2008 (gravity) and IGRF-13 (radial magnetic field $B_r$), synthesised via exact Gauss--Legendre quadrature, we compute the area-weighted relative $L^2$ error at every truncation degree. These empirical errors are verified analytically against the Parseval degree-variance identity to better than $10^{-13}$. The decay is systematically summarized by a log--log regression with a delete-one-degree jackknife standard error.
+
+\medskip
+\noindent
+Results demonstrate a pronounced divergence in compressibility that strictly tracks physical source depth and spectral character. The deep, dipole-dominated radial main field is intrinsically compact, decaying steeply (slope $\magSlope\pm\magSlopeSE$) to reach 1 per cent relative error near degree~\magLone\ with just \magCoeffsOnePct\ coefficients. Conversely, the geoid decays slowly (slope $\gravSlope\pm\gravSlopeSE$), requiring degree~\gravLone\ and $\sim$\gravCoeffsOnePct\ coefficients for the same accuracy. This constitutes a pronounced $\sim$\compressionRatio-fold difference in storage. Furthermore, shallow crustal fields exhibit near-white spectra, rendering them even less compressible than the geoid.
+
+\medskip
+\noindent
+While the Kolmogorov $n$-width argument confirms spherical-harmonic truncation is coefficient-optimal for isotropic Sobolev classes, standard float32 storage remains bit-inefficient, sitting $\sim$\codecFloatOverFloor\ times above the theoretical rate-distortion floor at 1 per cent error. A water-fill-guided quantizer narrows this overhead to a factor of \codecGapGreedy\ (greedy quantizer) or \codecGapEntropy\ (with entropy coding). Extending to Moon and Mars geoids, temporal IGRF epochs, and derived gravity functionals, this work unifies the truncation-accuracy trade-off. All data, code, and figures reproduce automatically from a single pipeline command.

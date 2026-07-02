@@ -1,0 +1,89 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{url}
+% Allow long URLs to break across lines (no hyperref/xurl in this standalone).
+\Urlmuskip=0mu plus 1mu\relax
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h%
+  \do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v%
+  \do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\textbf{Palaash Gang}\\
+Independent researcher, Pune, India\\
+\texttt{palaashgang@gmail.com}
+
+\bigskip
+[Date]
+
+\bigskip
+\textbf{Editors, \textit{Computers \& Geosciences}}
+
+\bigskip
+\textbf{Subject: Submission of ``A Reproducible Framework for the Compressibility
+of Truncated Spherical-harmonic Planetary Potential-field Models''}
+
+\bigskip
+Dear Editors,
+
+Please find enclosed our manuscript for consideration as a Research Article in
+\textit{Computers \& Geosciences}. This paper addresses a fundamental but
+undercharacterised question in geodesy and geomagnetism: how many
+spherical-harmonic coefficients are required to represent a planetary potential
+field to a specified relative accuracy, and is the standard degree-truncation
+strategy informationally efficient?
+
+We provide the first reproducible, cross-field, area-weighted analysis of the
+truncation-error trade-off for Earth's gravity (EGM2008) and geomagnetic main
+field (IGRF-13), together with the Moon and Mars geoids, temporal IGRF epochs,
+and derived gravity functionals. The principal findings are:
+(i) the geoid requires approximately 37,000 coefficients to reach 1 per cent
+accuracy versus only 49 for the radial main field---a 760-fold difference
+governed by the 3.4-times steeper spectral decay slope;
+(ii) degree truncation is coefficient-optimal (Kolmogorov $n$-width sense) for
+globally distributed fields, confirmed by an oracle best-$N$-term comparison;
+(iii) nonetheless, float32 coefficient storage lies approximately 11 times above
+the rate-distortion floor at 1 per cent error, and a water-fill-guided quantiser
+closes this to a factor of 1.2$\times$ (with entropy coding); and
+(iv) EGM2008's effective information bandwidth extends only to degree~1787
+(SNR $\geq$ 1), not to the nominal degree~2190---a result we frame as an
+information ceiling, not a compression bound.
+
+All figures, tables and numerical results reproduce from a single pipeline
+command (\texttt{make all}); the code is openly available at
+\url{https://github.com/pa1aash/spherical-harmonics-earth-fields-data-release}
+(version \texttt{v1.0.0}, archived on Zenodo at
+\url{https://doi.org/10.5281/zenodo.20716351}), matching the Data and Code
+Availability section of the manuscript.
+
+We confirm that:
+\begin{itemize}
+  \item The manuscript has not been submitted elsewhere and is not under review
+        at any other journal.
+  \item All authors (P.~Gang, A.~Bhandari, K.~Anggun) approve the submission.
+  \item There are no competing interests.
+  \item The manuscript conforms to the \textit{Computers \& Geosciences}
+        guide for authors: single-column, double-spaced, author-date references
+        (cas-sc class), Highlights, Keywords, CRediT statement, Data and Code
+        Availability section, and a word count within the 5,500-word limit for
+        the body text.
+\end{itemize}
+
+We hope that this paper, combining rigorous analytical grounding with a fully
+open and verifiable computational pipeline, is a good fit for
+\textit{Computers \& Geosciences}.
+
+\bigskip
+Yours sincerely,
+
+\bigskip
+\rule{6cm}{0.4pt}\\
+\textbf{Palaash Gang} (corresponding author, on behalf of all authors)\\
+Signature / date: \rule{5cm}{0.4pt}
+
+\end{document}
