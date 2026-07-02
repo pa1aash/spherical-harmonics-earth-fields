@@ -105,6 +105,8 @@
 
 % Finite-band eps-slope of a pure l^-(1-2p) spectrum over the main-field fit window l=1..12 (off-asymptotic demonstration).
 \newcommand{\magFiniteBandSlope}{-2.56}
+% Dipole-excluded eps-slope: real B_r degree variance with the l=1 dipole removed, eps-curve log-log slope refit over l=2..12.
+\newcommand{\dipoleExcludedSlope}{-3.65}
 % ===== end numbers.tex =====
 
 % ---- Front matter ----
@@ -589,9 +591,9 @@ degree \gravLtwofive, and 1 percent near degree \gravLone; at degree 100 the
 error is 2.4 percent, so the field is not within 1 percent near degree 100. For
 the radial main field the slope is $\magSlope\pm\magSlopeSE$ ($R^2=\magRsq$ over
 degrees 1--12); the large standard error reflects the 13-degree band, and
-excluding the degree-1 dipole steepens the slope to about $-3.65$, so this
-exponent is best read as a dipole-dominated summary statistic rather than an
-asymptotic index. The error reaches 10, 5 and 1 percent near degrees \magLten,
+refitting over degrees 2--12 --- which drops the dipole-dominated $\ell=1$ point
+--- steepens the slope to about $\dipoleExcludedSlope$, so this exponent is best
+read as a dipole-dominated summary statistic rather than an asymptotic index. The error reaches 10, 5 and 1 percent near degrees \magLten,
 \magLfive\ and \magLone, respectively. The secondary crustal field has a much
 shallower slope of $\lithSlope\pm\lithSlopeSE$; its error remains above 10
 percent until near degree \lithLten, i.e., it decays more slowly than the geoid.
@@ -709,6 +711,58 @@ Figure~\ref{fig:planetary} plots the exact error curves for Earth, Moon and Mars
   threshold when the curve starts from a higher level.}
   \label{fig:planetary}
 \end{figure}
+
+\medskip
+\noindent
+\rh{Cross-field summary.}
+Table~\ref{tab:extended} collects the compressibility summaries across the
+planetary geoids (Earth, Moon, Mars), the four Earth gravity functionals on the
+raw-Stokes disturbing-potential path, and two temporal epochs of the IGRF-13
+main field, reporting for each the decay exponent~$\hat p$, the spectral index
+$\hat\alpha$, the analytic asymptotic prediction $(1-\hat\alpha)/2$, and the
+1~per~cent truncation degree and coefficient count.
+
+\begin{table}[pos=H]
+  \centering
+  \caption{Extended results companion to Table~\ref{tab:headline}: decay exponent
+  $\hat p$ (the $\eps$ log--log slope), spectral index $\hat\alpha$
+  ($\sigma_\ell^2\propto\ell^{-\alpha}$), the analytic asymptotic prediction
+  $(1-\hat\alpha)/2$, and the 1 percent truncation degree and coefficient count,
+  across planetary geoids, gravity functionals, and the temporal main field. The
+  analytic $(1-\hat\alpha)/2$ matches the measured $\hat p$ only for the in-regime
+  ($\alpha>1$) reddest fields (the planetary geoids and the geoid functional); for
+  the gravity gradient and the disturbance/anomaly ($\alpha<1$) and the
+  band-limited main field it is an effective or inapplicable index, as noted for
+  the spectral fit in Methods. Values from \texttt{planetary.csv},
+  \texttt{functionals.csv} and \texttt{temporal\_igrf.csv}; the planetary geoid
+  error curves are plotted in Figure~\ref{fig:planetary}. The Earth geoid
+  row ($\hat p = -0.861$) uses the pyshtools round-trip path (Bruns correction
+  with latitude-dependent $\gamma$); the Geoid $N$ functional row
+  ($\hat p = -0.898$) uses the raw-Stokes path (fixed mean $\gamma$); the
+  4 per cent difference reflects the latitude dependence of the normal gravity
+  $\gamma(\varphi)$ in the first-order Bruns correction.}
+  \label{tab:extended}
+  \begin{tabular}{lccccc}
+    \toprule
+    Field & $\hat p$ & $\hat\alpha$ & $(1{-}\hat\alpha)/2$ & $\eps{=}1\%$ & Coeffs at 1\% \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Planetary geoids}}\\
+    Earth (EGM2008)         & $-0.861$ & $2.839$ & $-0.919$ & $191.2$ & $37{,}249$ \\
+    Moon (GRGM1200B)        & $-0.961$ & $3.300$ & $-1.150$ & $201.7$ & $41{,}209$ \\
+    Mars (GMM3)             & $-1.129$ & $3.448$ & $-1.224$ & $59.8$  & $3{,}721$ \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Gravity functionals (Earth, raw-Stokes path)}}\\
+    Geoid $N$               & $-0.898$ & $2.959$  & $-0.979$ & $194.9$ & $38{,}416$ \\
+    Disturbance $\delta g$  & $-0.253$ & $0.982$  & $+0.009$ & $357.0$ & $128{,}881$ \\
+    Anomaly $\Delta g$      & $-0.241$ & $0.934$  & $+0.033$ & $357.5$ & $128{,}881$ \\
+    Gradient $T_{rr}$       & $-0.076$ & $-0.972$ & $+0.986$ & $359.0$ & $129{,}600$ \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Temporal main field (IGRF-13)}}\\
+    Epoch 1900              & $-2.370$ & $6.066$ & $-2.533$ & $5.6$ & $49$ \\
+    Epoch 2020              & $-2.924$ & $7.509$ & $-3.254$ & $5.9$ & $49$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \medskip
 \noindent
@@ -1020,7 +1074,11 @@ auxiliary topographic data, not the harmonic truncation. (Values computed by
 % a doubled statement.
 % =====================================================================
 \section*{Declaration of competing interest}
-The authors declare that there are no competing interests.
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+% =====================================================================
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 % =====================================================================
 \section*{Data and Code Availability}
@@ -1030,7 +1088,7 @@ NGDC-720 through NOAA's National Centers for Environmental Information. The
 analysis code and all derived results are openly available at
 \url{https://github.com/pa1aash/spherical-harmonics-earth-fields-data-release}
 (version \texttt{v1.0.0}; archived on Zenodo at
-\url{https://doi.org/10.5281/zenodo.20716351}). A single pipeline command
+\url{https://doi.org/10.5281/zenodo.20716352}). A single pipeline command
 (\texttt{make all}) reproduces all figures and tables from model downloads.
 
 % =====================================================================
