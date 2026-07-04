@@ -1,0 +1,131 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{url}
+% Allow long URLs to break across lines (no hyperref/xurl in this standalone).
+\Urlmuskip=0mu plus 1mu\relax
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h%
+  \do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v%
+  \do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\textbf{Palaash Gang}\\
+Independent researcher, Pune, India\\
+\texttt{palaashgang@gmail.com}
+
+\bigskip
+[Date]
+
+\bigskip
+\textbf{Editor-in-Chief, \textit{GEM --- International Journal on Geomathematics}}
+
+\bigskip
+\textbf{Subject: Submission of ``A Reproducible Framework for the Compressibility
+of Truncated Spherical-harmonic Planetary Potential-field Models''}
+
+\bigskip
+Dear Editor-in-Chief,
+
+Please find enclosed our manuscript for consideration in \textit{GEM --- International
+Journal on Geomathematics}. The paper is a mathematical study with direct relevance
+to the Earth sciences: it brings approximation theory and information theory jointly
+to bear on real geopotential data, and in doing so builds an explicit bridge between
+two literatures that rarely meet---the constructive-approximation and
+information-theoretic mathematics of the sphere on one side, and gravity and
+geomagnetic field modelling on the other. We were guided to \textit{GEM} by the
+journal's stated interest in ``mathematical papers with relevance in Earth
+sciences'' and its explicit encouragement of work that ``builds bridges between
+geosciences and mathematics.'' Concretely, the paper addresses three of the
+journal's core scope areas: (i) an interdisciplinary bridge between mathematics
+and geophysics; (ii) an operator-theoretic and approximation-theoretic
+methodology---Laplace--Beltrami Sobolev scales, Kolmogorov $n$-widths, and
+reverse water-filling rate--distortion, with the three approximation-theoretic
+rates now unified in a single stated-and-proved proposition; and (iii) validation
+on real Earth-science and planetary data spanning gravity, geomagnetic, crustal,
+lunar, and Martian fields.
+
+The central question is quantitative and mathematical: how many spherical-harmonic
+coefficients are required to represent a planetary potential field to a specified
+relative accuracy, and is degree truncation an optimal way to do so? We answer it on
+a single, machine-verified footing that unifies Earth's gravity field (EGM2008), the
+geomagnetic main and lithospheric fields (IGRF-13, NGDC-720), the geoids of the Moon
+(GRGM1200B) and Mars (GMM3), temporal geomagnetic epochs, and derived gravity
+functionals---placing gravity, geomagnetic, crustal, planetary, and temporal fields
+in one approximation-theoretic and information-theoretic account.
+
+The mathematical throughline is what we would highlight for review. We derive, for
+each field, a spectral-decay slope law and a Sobolev smoothness index, and tie them
+to the Kolmogorov $n$-width characterisation of coefficient-optimality, so that a
+\emph{single exponent} governs the error-decay rate, the Sobolev index, and the
+$n$-width rate---a compact cross-domain identity, verified numerically to better
+than $10^{-9}$. On the information-theoretic side we quantify, apparently for the
+first time on real geopotential and geomagnetic coefficient sets, the gap between
+float32 storage and the Shannon rate-distortion reference (about a factor of 11 at
+1 per cent error) and show that a water-fill-guided quantiser narrows it to about a
+factor of~1.2 with entropy coding. To our knowledge this information-theoretic
+treatment of geopotential compressibility has not appeared in the geomathematics
+literature; it complements, rather than overlaps, existing \textit{GEM}-community
+work on best-basis selection and multiscale representations for field modelling,
+which targets the ill-posed \emph{inverse} problem, whereas the present work treats
+the well-posed \emph{forward} compression of an already-estimated coefficient set.
+
+A distinguishing feature is full computational reproducibility, in the spirit of
+open and verifiable applied mathematics. Every figure, table, and number in the
+manuscript regenerates from a single pipeline command (\texttt{make all}); the
+numerical routines are validated by an accompanying test suite (139 tests); and the
+code and derived results are openly available at
+\url{https://github.com/pa1aash/spherical-harmonics-earth-fields-data-release}
+(version \texttt{v1.0.0}, archived on Zenodo at
+\url{https://doi.org/10.5281/zenodo.20716351}), matching the Data and Code
+Availability declarations in the manuscript.
+
+Should the journal wish to consider suggested reviewers, we propose the following
+researchers, whose published focus is directly on the approximation-theoretic and
+localisation methods used here and none of whom is a collaborator of the authors:
+Frederik~J.\ Simons (Princeton University), on Slepian functions and
+spherical-harmonic localisation; Volker~Michel (University of Siegen), on
+constructive approximation and best-basis/dictionary methods in geomathematics;
+and Nico~Sneeuw (University of Stuttgart), on spherical-harmonic analysis and
+sampling in physical geodesy. We of course defer entirely to the editors' choice.
+
+We confirm that:
+\begin{itemize}
+  \item The manuscript is original, has not been published previously, and is not
+        under consideration for publication elsewhere.
+  \item All authors (P.~Gang, A.~Bhandari, K.~Anggun) have approved the manuscript
+        and agree to its submission to \textit{GEM --- International Journal on
+        Geomathematics}.
+  \item The authors declare no competing interests, and the work received no
+        specific funding.
+  \item Use of a generative AI assistant, limited to drafting three interpretive
+        passages from results already present in the manuscript, is disclosed in
+        the Methods section in accordance with the Springer Nature policy on the
+        use of large language models; no data, equations, results, or scientific
+        claims were AI-generated.
+  \item The manuscript is prepared in the Springer Nature \texttt{sn-jnl} class in
+        the \texttt{smallextended} (final/compact) layout with the author--date
+        (Springer Basic) reference style, and includes the Declarations required by
+        the journal (competing interests, funding, data availability, code
+        availability, and author contributions).
+\end{itemize}
+
+We hope that this paper---a rigorous, machine-verified analytical treatment that
+places gravity, geomagnetic, and planetary potential fields on a common
+approximation-theoretic and information-theoretic footing, delivered through a fully
+open and reproducible pipeline---is a good fit for \textit{GEM --- International
+Journal on Geomathematics}, and we look forward to the reviewers' assessment.
+
+\bigskip
+Yours sincerely,
+
+\bigskip
+\rule{6cm}{0.4pt}\\
+\textbf{Palaash Gang} (corresponding author, on behalf of all authors)\\
+Signature / date: \rule{5cm}{0.4pt}
+
+\end{document}

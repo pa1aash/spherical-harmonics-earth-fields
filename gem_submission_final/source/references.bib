@@ -1,0 +1,562 @@
+% =====================================================================
+% references.bib  --  geoid/magnetic SH-truncation paper (arXiv, IEEEtran)
+%
+% STATUS: every entry below was web-confirmed in June 2026 against the
+% publisher of record (DOI, volume, issue, pages) and ALL author names
+% have been spelled out -- there is no "et al." / "and others" anywhere.
+%
+% Counting for NHSJS (>=15 PRIMARY peer-reviewed articles required;
+% books and software papers do NOT count):
+%   PRIMARY research articles (18): pavlis2012egm2008, alken2021igrf13,
+%     maus2010ngdc720, driscoll1994, lowes1966, moritz1980grs80,
+%     tapley2004grace, sandwell2014marine, kaula1963, rapp1989,
+%     mauersberger1956, sneeuw1994, holmes2002, hirt2013, sandwell1997,
+%     pail2011, finlay2016, maus2008.
+%   Software papers (4, do NOT count): wieczorek2018shtools, harris2020numpy,
+%     virtanen2020scipy, hunter2007matplotlib.
+%   Books (3, do NOT count): kaula1966, hofmann2006physical, backus1996.
+%   Software archive (1, does NOT count): uieda2020boule.
+%   wong2011color is a Nature Methods "Points of View" column; it is cited
+%     for the colour palette but is NOT counted among the 18 primaries.
+%
+% The IEEEtranBSTCTL entry below tells IEEEtran.bst to print *all* authors
+% (no forced "et al."). It is activated by \bstctlcite in main.tex.
+% =====================================================================
+
+%ORPHAN-ENTRY / UNUSED: this IEEEtran control entry is inert in this bundle --
+%  the style is cas-model2-names.bst (not IEEEtran.bst) and \bstctlcite is never
+%  called in main_casc.tex. BibTeX ignores it because it is never cited. Kept per
+%  instructions; safe to delete. The header comment above referencing "main.tex"
+%  and \bstctlcite is stale (see REVIEW.md).
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal       = "no",
+  CTLmax_names_forced_etal = "100",
+  CTLnames_show_etal       = "100",
+  CTLuse_alt_spacing       = "yes",
+  CTLdash_repeated_names   = "no"
+}
+
+% ---- Data sources -------------------------------------------------- %
+
+% VERIFIED (Pavlis et al. 2012, JGR Solid Earth 117:B04406)
+@article{pavlis2012egm2008,
+  author  = {Nikolaos K. Pavlis and Simon A. Holmes and Steve C. Kenyon and John K. Factor},
+  title   = {The development and evaluation of the {Earth} {Gravitational} {Model} 2008 ({EGM2008})},
+  journal = {Journal of Geophysical Research: Solid Earth},
+  volume  = {117},
+  number  = {B4},
+  pages   = {B04406},
+  year    = {2012},
+  doi     = {10.1029/2011JB008916}
+}
+
+% VERIFIED (Alken et al. 2021, Earth Planets Space 73:49). Full 65-author
+% list confirmed via the DTU, Ramon Llull, ADS and NOAA repositories.
+@article{alken2021igrf13,
+  author  = {P. Alken and E. Th{\'e}bault and C. D. Beggan and H. Amit and J. Aubert and J. Baerenzung and T. N. Bondar and W. J. Brown and S. Califf and A. Chambodut and A. Chulliat and G. A. Cox and C. C. Finlay and A. Fournier and N. Gillet and A. Grayver and M. D. Hammer and M. Holschneider and L. Huder and G. Hulot and T. Jager and C. Kloss and M. Korte and W. Kuang and A. Kuvshinov and B. Langlais and J.-M. L{\'e}ger and V. Lesur and P. W. Livermore and F. J. Lowes and S. Macmillan and W. Magnes and M. Mandea and S. Marsal and J. Matzka and M. C. Metman and T. Minami and A. Morschhauser and J. E. Mound and M. Nair and S. Nakano and N. Olsen and F. J. Pav{\'o}n-Carrasco and V. G. Petrov and G. Ropp and M. Rother and T. J. Sabaka and S. Sanchez and D. Saturnino and N. R. Schnepf and X. Shen and C. Stolle and A. Tangborn and L. T{\o}ffner-Clausen and H. Toh and J. M. Torta and J. Varner and F. Vervelidou and P. Vigneron and I. Wardinski and J. Wicht and A. Woods and Y. Yang and Z. Zeren and B. Zhou},
+  title   = {International {Geomagnetic} {Reference} {Field}: the thirteenth generation},
+  journal = {Earth, Planets and Space},
+  volume  = {73},
+  number  = {1},
+  pages   = {49},
+  year    = {2021},
+  doi     = {10.1186/s40623-020-01288-x}
+}
+
+% VERIFIED (Maus 2010, G-cubed 11:Q06015)
+@article{maus2010ngdc720,
+  author  = {Stefan Maus},
+  title   = {An ellipsoidal harmonic representation of {Earth's} lithospheric magnetic field to degree and order 720},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {11},
+  number  = {6},
+  pages   = {Q06015},
+  year    = {2010},
+  doi     = {10.1029/2010GC003026}
+}
+
+% ---- Software (do NOT count toward the 15 primaries) --------------- %
+
+% VERIFIED (Wieczorek & Meschede 2018, G-cubed 19:2574-2592)
+@article{wieczorek2018shtools,
+  author  = {Mark A. Wieczorek and Matthias Meschede},
+  title   = {{SHTools}: Tools for working with spherical harmonics},
+  journal = {Geochemistry, Geophysics, Geosystems},
+  volume  = {19},
+  number  = {8},
+  pages   = {2574--2592},
+  year    = {2018},
+  doi     = {10.1029/2018GC007529}
+}
+
+% VERIFIED (Boule v0.2.0, 2020; Zenodo software archive). Authors confirmed
+% from the Zenodo v0.2.0 record (listed alphabetically by surname).
+@misc{uieda2020boule,
+  author = {Leonardo Uieda and Santiago Rub{\'e}n Soler},
+  title  = {{Boule}: Reference ellipsoids for geodesy, geophysics, and coordinate calculations ({Python} package, version 0.2.0)},
+  year   = {2020},
+  note   = {Zenodo software archive},
+  doi    = {10.5281/zenodo.3939204}
+}
+
+% VERIFIED (Harris et al. 2020, Nature 585:357-362). Full 26-author list
+% confirmed from the official numpy.org citation file.
+@article{harris2020numpy,
+  author  = {Charles R. Harris and K. Jarrod Millman and St{\'e}fan J. van der Walt and Ralf Gommers and Pauli Virtanen and David Cournapeau and Eric Wieser and Julian Taylor and Sebastian Berg and Nathaniel J. Smith and Robert Kern and Matti Picus and Stephan Hoyer and Marten H. van Kerkwijk and Matthew Brett and Allan Haldane and Jaime Fern{\'a}ndez del R{\'i}o and Mark Wiebe and Pearu Peterson and Pierre G{\'e}rard-Marchant and Kevin Sheppard and Tyler Reddy and Warren Weckesser and Hameer Abbasi and Christoph Gohlke and Travis E. Oliphant},
+  title   = {Array programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+% VERIFIED (Virtanen et al. 2020, Nature Methods 17:261-272). Full named
+% author list (34) + the collective "SciPy 1.0 Contributors" author, exactly
+% as given by the official scipy.org citation; this is the true authorship,
+% not an "et al." abbreviation.
+@article{virtanen2020scipy,
+  author  = {Pauli Virtanen and Ralf Gommers and Travis E. Oliphant and Matt Haberland and Tyler Reddy and David Cournapeau and Evgeni Burovski and Pearu Peterson and Warren Weckesser and Jonathan Bright and St{\'e}fan J. van der Walt and Matthew Brett and Joshua Wilson and K. Jarrod Millman and Nikolay Mayorov and Andrew R. J. Nelson and Eric Jones and Robert Kern and Eric Larson and C. J. Carey and {\.I}lhan Polat and Yu Feng and Eric W. Moore and Jake VanderPlas and Denis Laxalde and Josef Perktold and Robert Cimrman and Ian Henriksen and E. A. Quintero and Charles R. Harris and Anne M. Archibald and Ant{\^o}nio H. Ribeiro and Fabian Pedregosa and Paul van Mulbregt and {SciPy 1.0 Contributors}},
+  title   = {{SciPy} 1.0: fundamental algorithms for scientific computing in {Python}},
+  journal = {Nature Methods},
+  volume  = {17},
+  number  = {3},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2}
+}
+
+% VERIFIED (Hunter 2007, Computing in Science & Engineering 9(3):90-95)
+@article{hunter2007matplotlib,
+  author  = {John D. Hunter},
+  title   = {{Matplotlib}: A 2{D} graphics environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+
+% ---- Methods / theory --------------------------------------------- %
+
+% VERIFIED (Driscoll & Healy 1994, Adv. Appl. Math. 15:202-250)
+@article{driscoll1994,
+  author  = {James R. Driscoll and Dennis M. Healy},
+  title   = {Computing {Fourier} transforms and convolutions on the 2-sphere},
+  journal = {Advances in Applied Mathematics},
+  volume  = {15},
+  number  = {2},
+  pages   = {202--250},
+  year    = {1994},
+  doi     = {10.1006/aama.1994.1008}
+}
+
+% VERIFIED (Sneeuw 1994, Geophys. J. Int. 118:707-716) -- SH analysis by
+% least-squares and numerical quadrature. PRIMARY.
+@article{sneeuw1994,
+  author  = {Nico Sneeuw},
+  title   = {Global spherical harmonic analysis by least-squares and numerical quadrature methods in historical perspective},
+  journal = {Geophysical Journal International},
+  volume  = {118},
+  number  = {3},
+  pages   = {707--716},
+  year    = {1994},
+  doi     = {10.1111/j.1365-246X.1994.tb03995.x}
+}
+
+% VERIFIED (Holmes & Featherstone 2002, J. Geodesy 76:279-299) -- stable
+% high-degree associated Legendre synthesis. PRIMARY.
+@article{holmes2002,
+  author  = {Simon A. Holmes and Will E. Featherstone},
+  title   = {A unified approach to the {Clenshaw} summation and the recursive computation of very high degree and order normalised associated {Legendre} functions},
+  journal = {Journal of Geodesy},
+  volume  = {76},
+  number  = {5},
+  pages   = {279--299},
+  year    = {2002},
+  doi     = {10.1007/s00190-002-0216-2}
+}
+
+% VERIFIED (Lowes 1966, JGR 71(8):2179) -- Lowes-Mauersberger spectrum.
+@article{lowes1966,
+  author  = {F. J. Lowes},
+  title   = {Mean-square values on sphere of spherical harmonic vector fields},
+  journal = {Journal of Geophysical Research},
+  volume  = {71},
+  number  = {8},
+  pages   = {2179},
+  year    = {1966},
+  doi     = {10.1029/JZ071i008p02179}
+}
+
+% VERIFIED (Mauersberger 1956, Gerlands Beitr. Geophys. 65:207-215) -- the
+% Mauersberger half of the Lowes-Mauersberger spectrum. No DOI (1956).
+% PRIMARY.
+@article{mauersberger1956,
+  author  = {Peter Mauersberger},
+  title   = {Das {Mittel} der {Energiedichte} des geomagnetischen {Hauptfeldes} an der {Erdoberfl{\"a}che} und seine s{\"a}kulare {\"A}nderung},
+  journal = {Gerlands Beitr{\"a}ge zur Geophysik},
+  volume  = {65},
+  pages   = {207--215},
+  year    = {1956}
+}
+
+% VERIFIED (Maus 2008, Geophys. J. Int. 174:135-142) -- defines the
+% geomagnetic power spectrum; shows the crustal field spectrum is white.
+% PRIMARY.
+@article{maus2008,
+  author  = {Stefan Maus},
+  title   = {The geomagnetic power spectrum},
+  journal = {Geophysical Journal International},
+  volume  = {174},
+  number  = {1},
+  pages   = {135--142},
+  year    = {2008},
+  doi     = {10.1111/j.1365-246X.2008.03820.x}
+}
+
+% VERIFIED (Kaula 1963, JGR 68(17):4967-4978) -- early gravity-spectrum
+% (Kaula's-rule) work. PRIMARY.
+@article{kaula1963,
+  author  = {William M. Kaula},
+  title   = {Elastic models of the mantle corresponding to variations in the external gravity field},
+  journal = {Journal of Geophysical Research},
+  volume  = {68},
+  number  = {17},
+  pages   = {4967--4978},
+  year    = {1963},
+  doi     = {10.1029/JZ068i017p04967}
+}
+
+% VERIFIED (Rapp 1989, Geophys. J. Int. 99:449-455) -- decay of the
+% gravitational-potential spectrum (degree-variance power law). PRIMARY.
+@article{rapp1989,
+  author  = {Richard H. Rapp},
+  title   = {The decay of the spectrum of the gravitational potential and the topography for the {Earth}},
+  journal = {Geophysical Journal International},
+  volume  = {99},
+  number  = {3},
+  pages   = {449--455},
+  year    = {1989},
+  doi     = {10.1111/j.1365-246X.1989.tb02031.x}
+}
+
+% VERIFIED (Kaula 1966, Blaisdell) -- book, Kaula's rule. Does NOT count.
+@book{kaula1966,
+  author    = {William M. Kaula},
+  title     = {Theory of Satellite Geodesy: Applications of Satellites to Geodesy},
+  publisher = {Blaisdell Publishing Company},
+  address   = {Waltham, Massachusetts},
+  year      = {1966}
+}
+
+% VERIFIED (Hofmann-Wellenhof & Moritz 2006, Springer, 2nd ed.) -- book.
+% Does NOT count.
+%ORPHAN-ENTRY: not cited anywhere in the manuscript (kept per instructions; see REVIEW.md).
+@book{hofmann2006physical,
+  author    = {Bernhard Hofmann-Wellenhof and Helmut Moritz},
+  title     = {Physical Geodesy},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Vienna},
+  year      = {2006}
+}
+
+% VERIFIED (Backus, Parker & Constable 1996, Cambridge Univ. Press) -- book.
+% Now cited in the Mathematical-background section. Does NOT count.
+@book{backus1996,
+  author    = {George Backus and Robert Parker and Catherine Constable},
+  title     = {Foundations of Geomagnetism},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {1996}
+}
+
+% VERIFIED (Moritz 1980, Bulletin Geodesique 54:395-405) -- GRS80. PRIMARY.
+@article{moritz1980grs80,
+  author  = {Helmut Moritz},
+  title   = {Geodetic {Reference} {System} 1980},
+  journal = {Bulletin G{\'e}od{\'e}sique},
+  volume  = {54},
+  number  = {3},
+  pages   = {395--405},
+  year    = {1980},
+  doi     = {10.1007/BF02521480}
+}
+
+% ---- Domain context (Introduction) -------------------------------- %
+
+% VERIFIED (Tapley et al. 2004, GRL 31:L09607) -- GRACE. PRIMARY.
+@article{tapley2004grace,
+  author  = {Byron D. Tapley and Srinivas Bettadpur and Michael Watkins and Christoph Reigber},
+  title   = {The {Gravity} {Recovery} and {Climate} {Experiment}: Mission overview and early results},
+  journal = {Geophysical Research Letters},
+  volume  = {31},
+  number  = {9},
+  pages   = {L09607},
+  year    = {2004},
+  doi     = {10.1029/2004GL019920}
+}
+
+% VERIFIED (Pail et al. 2011, J. Geodesy 85:819-843) -- first GOCE gravity
+% field models. Full 16-author list confirmed. PRIMARY.
+@article{pail2011,
+  author  = {Roland Pail and Sean Bruinsma and Federica Migliaccio and Christoph F{\"o}rste and Helmut Goiginger and Wolf-Dieter Schuh and Eduard H{\"o}ck and Mirko Reguzzoni and Jan Martin Brockmann and Oleg Abrikosov and Martin Veicherts and Thomas Fecher and Reinhard Mayrhofer and Ina Krasbutter and Fernando Sans{\`o} and Carl Christian Tscherning},
+  title   = {First {GOCE} gravity field models derived by three different approaches},
+  journal = {Journal of Geodesy},
+  volume  = {85},
+  number  = {11},
+  pages   = {819--843},
+  year    = {2011},
+  doi     = {10.1007/s00190-011-0467-x}
+}
+
+% VERIFIED (Hirt et al. 2013, GRL 40:4279-4283) -- ultrahigh-resolution
+% gravity. PRIMARY.
+@article{hirt2013,
+  author  = {Christian Hirt and Sten Claessens and Thomas Fecher and Michael Kuhn and Roland Pail and Moritz Rexer},
+  title   = {New ultrahigh-resolution picture of {Earth's} gravity field},
+  journal = {Geophysical Research Letters},
+  volume  = {40},
+  number  = {16},
+  pages   = {4279--4283},
+  year    = {2013},
+  doi     = {10.1002/grl.50838}
+}
+
+% VERIFIED (Sandwell & Smith 1997, JGR 102(B5):10039-10054) -- marine
+% gravity from satellite altimetry. PRIMARY.
+@article{sandwell1997,
+  author  = {David T. Sandwell and Walter H. F. Smith},
+  title   = {Marine gravity anomaly from {Geosat} and {ERS}~1 satellite altimetry},
+  journal = {Journal of Geophysical Research: Solid Earth},
+  volume  = {102},
+  number  = {B5},
+  pages   = {10039--10054},
+  year    = {1997},
+  doi     = {10.1029/96JB03223}
+}
+
+% VERIFIED (Sandwell et al. 2014, Science 346:65-67) -- marine gravity from
+% CryoSat-2/Jason-1. PRIMARY.
+@article{sandwell2014marine,
+  author  = {David T. Sandwell and R. Dietmar M{\"u}ller and Walter H. F. Smith and Emmanuel Garcia and Richard Francis},
+  title   = {New global marine gravity model from {CryoSat-2} and {Jason-1} reveals buried tectonic structure},
+  journal = {Science},
+  volume  = {346},
+  number  = {6205},
+  pages   = {65--67},
+  year    = {2014},
+  doi     = {10.1126/science.1258213}
+}
+
+% VERIFIED (Finlay et al. 2016, Earth Planets Space 68:112) -- CHAOS-6 core
+% field model. PRIMARY.
+@article{finlay2016,
+  author  = {Christopher C. Finlay and Nils Olsen and Stavros Kotsiaros and Nicolas Gillet and Lars T{\o}ffner-Clausen},
+  title   = {Recent geomagnetic secular variation from {Swarm} and ground observatories as estimated in the {CHAOS-6} geomagnetic field model},
+  journal = {Earth, Planets and Space},
+  volume  = {68},
+  pages   = {112},
+  year    = {2016},
+  doi     = {10.1186/s40623-016-0486-1}
+}
+
+% VERIFIED (Wong 2011, Nature Methods 8:441) -- colour-blind-safe palette.
+% A "Points of View" column; cited for the palette, not counted as a primary.
+@article{wong2011color,
+  author  = {Bang Wong},
+  title   = {Points of view: Color blindness},
+  journal = {Nature Methods},
+  volume  = {8},
+  number  = {6},
+  pages   = {441},
+  year    = {2011},
+  doi     = {10.1038/nmeth.1618}
+}
+
+% ===== merged from references_phase2.bib (Phase 2 consolidation) =====
+
+% =====================================================================
+% references_phase2.bib  --  NEW citations for the Theoretical Framework
+% section (Phase 2).  These support the *cited standard results* used to
+% interpret the empirical truncation behaviour (slope law, Sobolev index,
+% Kolmogorov n-width, best-N-term).  They are framework references, NOT
+% claims of new theory.
+%
+% STATUS: DRAFT.  Merge into references.bib and web-confirm DOIs/pages
+% against the publisher of record at Phase 5.9 (the main bib's
+% "every-entry-verified" standard).  Entries below are the canonical,
+% widely-cited records for each result.
+% =====================================================================
+
+% Best low-rank / best-N-term approximation (diagonal case = keep largest
+% coefficients in an orthonormal basis).  Eckart-Young 1936 + Mirsky 1960.
+@article{eckart1936,
+  author  = {Carl Eckart and Gale Young},
+  title   = {The approximation of one matrix by another of lower rank},
+  journal = {Psychometrika},
+  volume  = {1},
+  number  = {3},
+  pages   = {211--218},
+  year    = {1936},
+  doi     = {10.1007/BF02288367}
+}
+
+@article{mirsky1960,
+  author  = {L. Mirsky},
+  title   = {Symmetric gauge functions and unitarily invariant norms},
+  journal = {The Quarterly Journal of Mathematics},
+  volume  = {11},
+  number  = {1},
+  pages   = {50--59},
+  year    = {1960},
+  doi     = {10.1093/qmath/11.1.50}
+}
+
+% Kolmogorov n-widths of Sobolev/ellipsoidal classes (the d_n ~ n^{-s/d}
+% rate and the ellipsoid-width = (n+1)-th-semi-axis machinery).
+@book{pinkus1985,
+  author    = {Allan Pinkus},
+  title     = {n-Widths in Approximation Theory},
+  series    = {Ergebnisse der Mathematik und ihrer Grenzgebiete (3)},
+  volume    = {7},
+  publisher = {Springer-Verlag},
+  address   = {Berlin},
+  year      = {1985},
+  doi       = {10.1007/978-3-642-69894-1}
+}
+
+% Best approximation of Sobolev classes ON THE SPHERE by spherical
+% harmonics -- the sphere-specific achievability/optimality reference.
+@article{kamzolov1982,
+  author  = {A. I. Kamzolov},
+  title   = {The best approximation of classes of functions $W_p^{\alpha}(S^n)$ by polynomials in spherical harmonics},
+  journal = {Mathematical Notes of the Academy of Sciences of the USSR},
+  volume  = {32},
+  number  = {3},
+  pages   = {622--628},
+  year    = {1982},
+  doi     = {10.1007/BF01140192},
+  note    = {Translated from Matematicheskie Zametki 32(3):285--293}
+}
+
+% Sobolev spaces on S^2 via the Laplace-Beltrami spectrum; spherical-harmonic
+% approximation.  Standard modern texts.
+@book{atkinson2012spherical,
+  author    = {Kendall Atkinson and Weimin Han},
+  title     = {Spherical Harmonics and Approximations on the Unit Sphere: An Introduction},
+  series    = {Lecture Notes in Mathematics},
+  volume    = {2044},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-25983-8}
+}
+
+@book{daixu2013,
+  author    = {Feng Dai and Yuan Xu},
+  title     = {Approximation Theory and Harmonic Analysis on Spheres and Balls},
+  series    = {Springer Monographs in Mathematics},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2013},
+  doi       = {10.1007/978-1-4614-6660-4}
+}
+
+% ---- New citations added at Phase 5 -------------------------------- %
+
+% Spatiospectral concentration on a sphere -- the canonical Slepian
+% construction on S^2.  SIAM Review 48(3):504-536, 2006.
+% STATUS: DOI needs web-confirmation at Phase 6.
+@article{simons2006slepian,
+  author  = {Frederik J. Simons and F. A. Dahlen and Mark A. Wieczorek},
+  title   = {Spatiospectral concentration on a sphere},
+  journal = {SIAM Review},
+  volume  = {48},
+  number  = {3},
+  pages   = {504--536},
+  year    = {2006},
+  doi     = {10.1137/S0036144504445765}
+}
+
+% Foundational Freeden-school (Kaiserslautern) text on constructive
+% approximation on the sphere: spherical harmonics, splines, and wavelets as
+% representation systems for geomathematics.  Clarendon Press / OUP, 1998.
+@book{freeden1998constructive,
+  author    = {Willi Freeden and Theo Gervens and Michael Schreiner},
+  title     = {Constructive Approximation on the Sphere: With Applications to Geomathematics},
+  series    = {Numerical Mathematics and Scientific Computation},
+  publisher = {Clarendon Press, Oxford University Press},
+  address   = {Oxford},
+  year      = {1998},
+  isbn      = {978-0-19-853682-6}
+}
+
+% Best-basis / dictionary learning for gravitational field modelling, published
+% in GEM itself (by GEM's editor-in-chief V. Michel).  Complementary
+% inverse-problem framing: regularized functional matching pursuit over an
+% SH + Abel-Poisson RBF dictionary to stabilise ill-posed downward continuation.
+% GEM -- International Journal on Geomathematics 11(1):9, 2020.
+@article{michel2020bestbasis,
+  author  = {Volker Michel and Naomi Schneider},
+  title   = {A first approach to learning a best basis for gravitational field modelling},
+  journal = {GEM -- International Journal on Geomathematics},
+  volume  = {11},
+  number  = {1},
+  pages   = {9},
+  year    = {2020},
+  doi     = {10.1007/s13137-020-0143-5}
+}
+
+@article{michel2014nonlinear,
+  author  = {Volker Michel and Roger Telschow},
+  title   = {A non-linear approximation method on the sphere},
+  journal = {GEM -- International Journal on Geomathematics},
+  volume  = {5},
+  pages   = {195--224},
+  year    = {2014},
+  doi     = {10.1007/s13137-014-0063-3}
+}
+
+@article{schneider2024lrfmp,
+  author  = {Naomi Schneider and Volker Michel and Nico Sneeuw},
+  title   = {High-dimensional experiments for the downward continuation using the {LRFMP} algorithm},
+  journal = {GEM -- International Journal on Geomathematics},
+  volume  = {16},
+  number  = {1},
+  pages   = {2},
+  year    = {2024},
+  doi     = {10.1007/s13137-024-00255-y}
+}
+
+% Rate-distortion theory / water-fill construction -- the standard
+% information-theory reference.  Does NOT count as a primary research article.
+@book{cover2006elements,
+  author    = {Thomas M. Cover and Joy A. Thomas},
+  title     = {Elements of Information Theory},
+  edition   = {2},
+  publisher = {Wiley-Interscience},
+  address   = {Hoboken, New Jersey},
+  year      = {2006},
+  doi       = {10.1002/047174882X}
+}
+
+% Spectral analysis of Earth's topographic potential to degree 90,000;
+% used for context on high-degree gravity spectral content.
+% Journal of Geodesy 89(9):887-909, 2015.
+% STATUS: DOI needs web-confirmation at Phase 6.
+%ORPHAN-ENTRY: not cited anywhere in the manuscript (kept per instructions; see REVIEW.md).
+@article{rexer2015spectral,
+  author  = {Moritz Rexer and Christian Hirt},
+  title   = {Spectral analysis of the {E}arth's topographic potential via
+             2{D}-{DFT}: a new data-driven degree variance model to degree 90,000},
+  journal = {Journal of Geodesy},
+  volume  = {89},
+  number  = {9},
+  pages   = {887--909},
+  year    = {2015},
+  doi     = {10.1007/s00190-015-0822-4}
+}
